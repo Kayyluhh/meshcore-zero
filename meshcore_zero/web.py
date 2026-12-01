@@ -29,6 +29,7 @@ TIMEOUT = 10
 STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+    '/signal.js': ('signal.js', 'text/javascript; charset=utf-8'),
     '/start.js': ('start.js', 'text/javascript; charset=utf-8'),
     '/style.css': ('style.css', 'text/css; charset=utf-8'),
 }
@@ -222,6 +223,8 @@ class WebServer:
             return self.state(query.get('chat', [''])[0])
         if path == '/api/nodes':
             return {'nodes': self.nodes()}
+        if path == '/api/signal':
+            return self.ui.backend.signal.snapshot(self.ui.backend)
         raise HTTPError(404, 'Not found')
 
     def state(self, selected):
@@ -264,6 +267,12 @@ class WebServer:
             cid = self.store.join_public() if name.strip().lower() == 'public' else self.store.join(name)
             self.ui.backend.sync_channels()
             return 200, {'chat': cid}
+        if path == '/api/spot':
+            label = body.get('label')
+            if not isinstance(label, str):
+                raise HTTPError(400, 'Spot name required')
+            self.ui.backend.signal.mark(label, self.ui.backend)
+            return 200, {}
         if path == '/api/dm':
             key = body.get('key')
             node = next((n for n in self.ui.nodes() if n['public_key'] == key), None)

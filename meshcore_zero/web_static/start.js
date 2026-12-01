@@ -1,6 +1,7 @@
 'use strict';
 const panels = {
   nodes: {title: 'Nodes', load: loadNodes, every: 10},
+  signal: {title: 'Signal', load: loadSignal, every: 1},
 };
 let turn = 0;
 async function loadPanel() {
@@ -12,6 +13,7 @@ async function loadPanel() {
 for (const button of document.querySelectorAll('#views button')) button.onclick = () => {
   leaveView();
   view = button.dataset.view;
+  signalShown = '';
   $('title').textContent = panels[view].title;
   $('compose').hidden = true;
   if (state) draw();

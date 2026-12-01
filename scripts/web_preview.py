@@ -2,6 +2,7 @@
 """Serve the browser client with disposable demo data. Uses no radio or CAP."""
 import asyncio
 import json
+import random
 from pathlib import Path
 import sys
 import tempfile
@@ -11,6 +12,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from meshcore_zero.store import Store
+from meshcore_zero.signal_log import SignalLog
 from meshcore_zero.web import WebServer
 from meshcore_zero.web_auth import Auth
 
@@ -21,9 +23,25 @@ class DemoBackend:
         self.state = 'Demo · no radio'
         self.engine = SimpleNamespace(is_running=True)
         self.send_lock = asyncio.Lock()
+        self.radio = SimpleNamespace(crc_error_count=0, get_noise_floor=lambda: -107.5)
+        self.signal = SignalLog()
+        self.demo_signal()
 
     def sync_channels(self):
         pass
+
+    def demo_signal(self):
+        rng, now = random.Random(1), time.time()
+        for age in sorted((rng.uniform(0, 3500) for _ in range(160)), reverse=True):
+            packet = SimpleNamespace(get_payload_type=lambda k=rng.choice((4, 5, 5, 8)): k,
+                                     get_path_hash_count=lambda h=rng.randint(0, 9): h)
+            self.signal.packet(packet, rng.randint(40, 180), rng.uniform(-115, -80), rng.uniform(-12, 11))
+            self.signal.packets[-1]['time'] = now - age
+        self.signal.minutes.clear()
+        for minute in range(59, -1, -1):
+            self.signal.minutes[int(now // 60 - minute) * 60] = [rng.randint(0, 6), rng.randint(0, 2)]
+        self.signal.spots[-1].seconds = 3600
+        self.signal.spots[-1].errors = 20
 
     async def send(self, chat, text):
         async with self.send_lock:

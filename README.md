@@ -275,6 +275,10 @@ ssh -N -L 8470:127.0.0.1:8470 pi@CARDPUTER_IP
 In this mode there is no login: any program on the Cardputer, or on the computer
 holding the tunnel open, can read and send messages.
 
+**Signal** charts each packet heard and compares named spots, so you can try the
+device in different places. It records while MeshCore is open, keeps packet
+statistics but no contents, and clears when the app closes.
+
 Restoring a backup turns the web interface off and removes every pairing.
 
 ## Private channels

@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--bg:#f5f7f6;--panel:#fff;--text:#17211d;--dim:#5d6b65;--line:#d7dfdb;--accent:#0b6e4f;--on:#fff;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#101614;--panel:#18211e;--text:#e6eeea;--dim:#93a39c;--line:#2b3833;--accent:#4cc79a;--on:#06251a;--bad:#ff8a80}}
+:root{color-scheme:light dark;--bg:#f5f7f6;--panel:#fff;--text:#17211d;--dim:#5d6b65;--line:#d7dfdb;--accent:#0b6e4f;--on:#fff;--bad:#b3261e;--mark:#00805a}
+@media(prefers-color-scheme:dark){:root{--bg:#101614;--panel:#18211e;--text:#e6eeea;--dim:#93a39c;--line:#2b3833;--accent:#4cc79a;--on:#06251a;--bad:#ff8a80;--mark:#2a9d75}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;height:100dvh;display:grid;grid-template-columns:280px minmax(0,1fr);background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
@@ -31,6 +31,25 @@ form{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px so
 #views button{flex:1;padding:8px;background:none;color:inherit;border:1px solid var(--line)}
 #views button[aria-pressed=true]{border-color:var(--accent);background:var(--bg)}
 #node-search{max-width:420px;flex:none}
+form.inline{padding:0;border:0;max-width:640px}
+#signal-data{display:flex;flex-direction:column;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tile{display:grid;align-content:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tile strong{font-size:17px;overflow-wrap:anywhere}
+figure{margin:0;max-width:820px}
+figcaption,h3{font-size:14px;font-weight:600;margin:0 0 4px}
+svg{display:block;width:100%;touch-action:none}
+figure svg{touch-action:pan-y}
+svg text{fill:var(--dim);font-size:11px}
+.grid{stroke:var(--line);fill:none}
+.cross{stroke:var(--dim)}
+.mark{fill:var(--mark)}
+.mark.dot{stroke:var(--bg);stroke-width:2}
+.readout{display:block;min-height:1.45em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--dim);font-weight:500}
 main{display:flex;flex-direction:column;min-width:0;min-height:0}
 main header{display:flex;gap:10px;align-items:center;background:var(--panel)}
 #back{display:none;background:none;color:inherit;padding:0 8px;font-size:22px;line-height:1}

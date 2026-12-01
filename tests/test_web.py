@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from meshcore_zero.store import Store
 from meshcore_zero import web
+from meshcore_zero.signal_log import SignalLog
 
 
 class FakeBackend:
@@ -16,6 +17,8 @@ class FakeBackend:
         self.engine = SimpleNamespace(is_running=True)
         self.send_lock = asyncio.Lock()
         self.sent, self.synced = [], 0
+        self.radio = SimpleNamespace(crc_error_count=0, get_noise_floor=lambda: None)
+        self.signal = SignalLog()
         self.failure = None
         self.gate = None
 
@@ -162,6 +165,17 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.post('/api/dm', {'key': 'a' * 64}))[0], 200)
         for key in ('b' * 64, 'c' * 64, None, []):
             self.assertEqual((await self.post('/api/dm', {'key': key}))[0], 404)
+
+    async def test_signal_and_spots(self):
+        self.backend.signal.packet(SimpleNamespace(get_payload_type=lambda: 4, get_path_hash_count=lambda: 2), 50, -90, 3.5)
+        status, _, body = await self.call('GET', '/api/signal')
+        data = json.loads(body)
+        self.assertEqual((status, data['packets'][0]['type'], data['packets'][0]['hops']), (200, 'Advert', 2))
+        self.assertEqual((await self.post('/api/spot', {'label': 'Window'}))[0], 200)
+        for label in ('', ' ', 'x' * 31, 'a\nb', 5, None):
+            self.assertEqual((await self.post('/api/spot', {'label': label}))[0], 400)
+        data = json.loads((await self.call('GET', '/api/signal'))[2])
+        self.assertEqual([s['label'] for s in data['spots']], ['Since start', 'Window'])
 
     async def test_port_in_use_does_not_stop_the_app(self):
         second = web.WebServer(self.ui, port=self.server.port)

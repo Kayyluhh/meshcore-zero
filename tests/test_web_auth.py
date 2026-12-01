@@ -97,9 +97,9 @@ class PairedServerTests(test_web.WebTests):
     async def test_everything_private_needs_pairing(self):
         for path in web.STATIC:
             self.assertEqual((await self.call('GET', path))[0], 200)
-        for path in ('/api/state', '/api/nodes', '/api/none'):
+        for path in ('/api/state', '/api/nodes', '/api/signal', '/api/none'):
             self.assertEqual((await self.call('GET', path))[0], 401, path)
-        for path in ('send', 'read', 'join', 'dm', 'logout', 'none'):
+        for path in ('send', 'read', 'join', 'dm', 'spot', 'logout', 'none'):
             self.assertEqual((await self.post('/api/' + path, {'chat': 'public', 'text': 'x'}))[0], 401, path)
         self.assertEqual((await self.call('GET', '/api/state', Cookie=f'{web_auth.COOKIE}={"a" * 43}'))[0], 401)
         self.assertEqual(self.backend.sent, [])
