@@ -54,7 +54,17 @@ def demo_ui(store):
     def nodes():
         return [json.loads(r[0]) for r in store.db.execute('SELECT data FROM nodes ORDER BY key')]
     return SimpleNamespace(store=store, backend=DemoBackend(store), tasks=set(), nodes=nodes,
-                           notice=print, local_name=lambda: 'Zero-demo')
+                           notice=print, local_name=lambda: 'Zero-demo',
+                           map_ui=SimpleNamespace(centre=lambda: demo_centre(store), dots=lambda _: demo_dots(nodes())))
+
+
+def demo_centre(store):
+    text = store.get('map_position', '55.95,-3.19')
+    return (tuple(map(float, text.split(','))), 'Manual') if text else (None, 'GPS idle')
+
+
+def demo_dots(nodes):
+    return [{'node': n, 'age': i * 30000, 'stale': i * 30000 > 86400} for i, n in enumerate(nodes) if 'gps_lat' in n]
 
 
 async def main():
@@ -65,9 +75,10 @@ async def main():
             store.add('public', 'Alex', 'Anyone out on the mesh today?', unread=True)
             store.add('#meshcore', 'Sam', '<b>Markup must show as text</b>')
             with store.db:
-                for key, name, kind in (('a' * 64, 'Mom', 1), ('b' * 64, 'Hilltop', 2)):
+                for key, name, kind, lat, lon in (('a' * 64, 'Mom', 1, 55.97, -3.17), ('b' * 64, 'Hilltop', 2, 55.88, -3.30),
+                        ('c' * 64, 'Far repeater', 2, 56.40, -3.43), ('d' * 64, 'Old sensor', 4, 55.94, -3.05)):
                     store.db.execute('INSERT INTO nodes VALUES(?,?)', (key, json.dumps(
-                        {'public_key': key, 'name': name, 'adv_type': kind, 'map_heard_at': time.time(), 'map_rssi': -92})))
+                        {'public_key': key, 'name': name, 'adv_type': kind, 'map_heard_at': time.time(), 'map_rssi': -92, 'gps_lat': lat, 'gps_lon': lon})))
             auth = Auth(store) if 'pair' in sys.argv else None
             server = WebServer(demo_ui(store), int(sys.argv[1]) if sys.argv[1:] else None, auth)
             server.wifi_host = '127.0.0.1'  # Never expose the demo.

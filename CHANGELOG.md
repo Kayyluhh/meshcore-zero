@@ -4,6 +4,7 @@
 
 - Add an optional browser client (Settings > Web interface) for conversations, sending, joining hashtag channels and browsing nodes. Off by default. It serves this device only, for use through an SSH tunnel, unless Wi-Fi access is allowed; Wi-Fi access pairs each browser with a one-time code shown on the device.
 - Browser client: add a Signal view with live reception, traffic, damaged packets and named-spot comparison, held in memory only.
+- Browser client: add an offline Map of nodes that share a location.
 
 ## 0.1.32 — 2026-11-24
 

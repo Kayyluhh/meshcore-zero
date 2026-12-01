@@ -31,6 +31,7 @@ STATIC = {
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
     '/signal.js': ('signal.js', 'text/javascript; charset=utf-8'),
     '/start.js': ('start.js', 'text/javascript; charset=utf-8'),
+    '/map.js': ('map.js', 'text/javascript; charset=utf-8'),
     '/style.css': ('style.css', 'text/css; charset=utf-8'),
 }
 SECURITY = (
@@ -225,6 +226,8 @@ class WebServer:
             return {'nodes': self.nodes()}
         if path == '/api/signal':
             return self.ui.backend.signal.snapshot(self.ui.backend)
+        if path == '/api/map':
+            return self.map()
         raise HTTPError(404, 'Not found')
 
     def state(self, selected):
@@ -244,6 +247,20 @@ class WebServer:
     def nodes(self):
         fields = ('public_key', 'name', 'adv_type', 'map_heard_at', 'map_rssi', 'map_snr')
         return [{k: n.get(k) for k in fields} for n in self.ui.nodes()]
+
+    def map(self):
+        centre, source = self.ui.map_ui.centre()
+        # Ages and positions do not depend on the centre, so any origin will do.
+        dots = self.ui.map_ui.dots(centre or (0.0, 0.0))
+        nodes = []
+        for dot in dots:
+            node = dot['node']
+            rssi = node.get('map_rssi')
+            nodes.append({'key': node['public_key'], 'name': node.get('name') or node['public_key'][:8],
+                          'type': node.get('adv_type'), 'lat': float(node['gps_lat']), 'lon': float(node['gps_lon']),
+                          'rssi': rssi if isinstance(rssi, (int, float)) else None,
+                          'age': dot['age'], 'stale': dot['stale']})
+        return {'centre': centre, 'source': source, 'nodes': nodes, 'total': len(self.ui.nodes())}
 
     def chat(self, body):
         cid = body.get('chat')
@@ -272,6 +289,14 @@ class WebServer:
             if not isinstance(label, str):
                 raise HTTPError(400, 'Spot name required')
             self.ui.backend.signal.mark(label, self.ui.backend)
+            return 200, {}
+        if path == '/api/position':
+            text = body.get('text')
+            if not isinstance(text, str) or len(text) > 50:
+                raise HTTPError(400, 'Use latitude, longitude (decimal degrees)')
+            from .map_ui import manual_position
+            point = manual_position(text)
+            self.store.set('map_position', f'{point[0]:.6f},{point[1]:.6f}' if point else '')
             return 200, {}
         if path == '/api/dm':
             key = body.get('key')

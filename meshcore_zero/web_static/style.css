@@ -28,10 +28,13 @@ form{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px so
 #pair-error{color:var(--bad);min-height:1.45em}
 #logout{margin-top:8px;padding:4px 10px;background:none;color:inherit;border:1px solid var(--line);font-size:13px}
 #views{display:flex;gap:8px;padding:0 16px 12px}
-#views button{flex:1;padding:8px;background:none;color:inherit;border:1px solid var(--line)}
+#views button,.plain{flex:1;padding:8px;background:none;color:inherit;border:1px solid var(--line)}
 #views button[aria-pressed=true]{border-color:var(--accent);background:var(--bg)}
+.plain{flex:none;min-width:40px}
 #node-search{max-width:420px;flex:none}
 form.inline{padding:0;border:0;max-width:640px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar small{white-space:pre-wrap}
 #signal-data{display:flex;flex-direction:column;gap:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .tile{display:grid;align-content:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
@@ -41,10 +44,21 @@ figcaption,h3{font-size:14px;font-weight:600;margin:0 0 4px}
 svg{display:block;width:100%;touch-action:none}
 figure svg{touch-action:pan-y}
 svg text{fill:var(--dim);font-size:11px}
+svg .strong{fill:var(--text);font-weight:600}
 .grid{stroke:var(--line);fill:none}
 .cross{stroke:var(--dim)}
 .mark{fill:var(--mark)}
 .mark.dot{stroke:var(--bg);stroke-width:2}
+.mark.ring{stroke:var(--mark);stroke-width:2}
+.mark.stale{fill:var(--bg)}
+.you{stroke:var(--text);stroke-width:2;fill:none}
+.hit{fill:transparent}
+.place{cursor:pointer}
+.picked text{fill:var(--text);font-weight:600}
+.picked .hit,.place:focus-visible .hit{stroke:var(--text)}
+.place:focus{outline:none}
+#map-plot{max-width:min(100%,70vh);background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:grab}
+#map-detail,#map-source{margin:0}
 .readout{display:block;min-height:1.45em}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}

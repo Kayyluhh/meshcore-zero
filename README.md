@@ -277,7 +277,8 @@ holding the tunnel open, can read and send messages.
 
 **Signal** charts each packet heard and compares named spots, so you can try the
 device in different places. It records while MeshCore is open, keeps packet
-statistics but no contents, and clears when the app closes.
+statistics but no contents, and clears when the app closes. **Map** plots nodes
+that share a location without contacting a map provider.
 
 Restoring a backup turns the web interface off and removes every pairing.
 

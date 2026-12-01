@@ -177,6 +177,24 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
         data = json.loads((await self.call('GET', '/api/signal'))[2])
         self.assertEqual([s['label'] for s in data['spots']], ['Since start', 'Window'])
 
+    async def test_map_and_position(self):
+        node = {'public_key': 'a' * 64, 'name': 'Hill', 'adv_type': 2, 'gps_lat': 56.0, 'gps_lon': -3.0,
+                'last_advert_packet': 'private', 'map_rssi': -90}
+        self.ui.map_ui = SimpleNamespace(centre=lambda: (None, 'GPS idle'),
+                                         dots=lambda centre: [{'node': node, 'age': None, 'stale': True}])
+        status, _, body = await self.call('GET', '/api/map')
+        self.assertEqual(status, 200)
+        self.assertNotIn(b'private', body)
+        data = json.loads(body)
+        self.assertEqual((data['centre'], data['nodes'][0]['lat'], data['nodes'][0]['stale']), (None, 56.0, True))
+        self.assertEqual((await self.post('/api/position', {'text': '55.5, -3.25'}))[0], 200)
+        self.assertEqual(self.store.get('map_position'), '55.500000,-3.250000')
+        for text in ('91,0', 'x', 'nan,0', '1,2,3', '1' * 51, 5):
+            self.assertEqual((await self.post('/api/position', {'text': text}))[0], 400)
+        self.assertEqual(self.store.get('map_position'), '55.500000,-3.250000')
+        self.assertEqual((await self.post('/api/position', {'text': ''}))[0], 200)
+        self.assertEqual(self.store.get('map_position'), '')
+
     async def test_port_in_use_does_not_stop_the_app(self):
         second = web.WebServer(self.ui, port=self.server.port)
         with self.assertLogs(web.log, 'WARNING'), patch('asyncio.start_server', side_effect=OSError('in use')):
