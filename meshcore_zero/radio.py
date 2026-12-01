@@ -48,6 +48,8 @@ class Backend:
         self._early_echoes = OrderedDict()
         self._advert_rx = OrderedDict()
         self.gps = None
+        from .signal_log import SignalLog
+        self.signal = SignalLog()
 
     async def start(self):
         from openhop_core import CompanionRadio, LocalIdentity
@@ -145,11 +147,17 @@ class Backend:
         if early and early[1] >= self._outgoing_started:
             self.store.heard(packet_hash,early[0])
 
+    def log_signal(self,packet,size,rssi,snr):
+        # Statistics must never interfere with receiving.
+        try:self.signal.packet(packet,size,rssi,snr)
+        except Exception:log.exception('Signal statistics')
+
     def radio_received(self, data, rssi=0, snr=0):
         from openhop_core.protocol import Packet
         packet=Packet()
         try:
             packet.read_from(data)
+            self.log_signal(packet,len(data),rssi,snr)
             if packet.get_payload_type()==4:
                 key=packet.calculate_packet_hash().hex()
                 self._advert_rx[key]=(time.time(),rssi,snr)

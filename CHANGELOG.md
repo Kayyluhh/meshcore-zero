@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add an optional browser client (Settings > Web interface) for conversations, sending, joining hashtag channels and browsing nodes. Off by default. It serves this device only, for use through an SSH tunnel, unless Wi-Fi access is allowed; Wi-Fi access pairs each browser with a one-time code shown on the device.
+- Browser client: add a Signal view with live reception, traffic, damaged packets and named-spot comparison, held in memory only.
+- Browser client: add an offline Map of nodes that share a location.
+
 ## 0.1.32 — 2026-11-24
 
 - Publish to GitHub and the app store (submission #779); verify both live registry versions/checksums. Pass 148 local/ARM64 tests and GitHub CI; verify Settings and Join navigation/text focus through APPLaunch with physical LCD transfers, preserve private device data, and answer/close issue #9.

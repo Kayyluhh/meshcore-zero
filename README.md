@@ -250,6 +250,38 @@ the chat header. An override affects future outgoing channel floods, including
 Public; it does not filter incoming messages or change adverts/other channels.
 See the [ScotMesh setup guide](https://wiki.scotmesh.uk/en/MeshCore/getting-started).
 
+## Browser client
+
+Open **Settings > Web interface** and turn it on. It is off by default. The same
+screen sets the port (1024 to 65535, default 8470) and shows whether it is
+running. Changes apply immediately and are kept across restarts.
+
+**Over Wi-Fi:** set **Access** to Wi-Fi, accept the warning, then choose **Pair a
+browser**. Browse to the address shown and enter the code. A code works once and
+expires after 5 minutes or 5 wrong tries; a paired browser stays signed in for 30
+days. **Sign out all browsers** removes every pairing. Traffic is plain HTTP:
+anyone able to capture it could read messages or reuse a sign-in, so use it only
+on a network you trust.
+
+**This device only**, the default, runs while MeshCore is open and accepts
+connections from the Cardputer only. From another computer, open an SSH tunnel
+and browse to `http://localhost:8470`. The second port must match the one in
+Settings:
+
+```sh
+ssh -N -L 8470:127.0.0.1:8470 pi@CARDPUTER_IP
+```
+
+In this mode there is no login: any program on the Cardputer, or on the computer
+holding the tunnel open, can read and send messages.
+
+**Signal** charts each packet heard and compares named spots, so you can try the
+device in different places. It records while MeshCore is open, keeps packet
+statistics but no contents, and clears when the app closes. **Map** plots nodes
+that share a location without contacting a map provider.
+
+Restoring a backup turns the web interface off and removes every pairing.
+
 ## Private channels
 
 Choose **Join → Type: Private**. Enter a channel name (1–32 UTF-8 bytes, without

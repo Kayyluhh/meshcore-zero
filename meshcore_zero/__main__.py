@@ -70,9 +70,14 @@ async def run(args):
         battery_task=asyncio.create_task(monitor(ui))
         ui.tasks.add(battery_task)
         battery_task.add_done_callback(ui.tasks.discard)
+        from .signal_log import monitor as monitor_signal
+        signal_task=asyncio.create_task(monitor_signal(backend))
+        ui.tasks.add(signal_task)
+        signal_task.add_done_callback(ui.tasks.discard)
         gps_task=asyncio.create_task(ui.gps.run(advert_task))
         ui.tasks.add(gps_task)
         gps_task.add_done_callback(ui.tasks.discard)
+        await ui.web.apply()
         previous=None
         started=loop.time()
         while ui.running and (not args.duration or loop.time()-started<args.duration):
@@ -92,6 +97,7 @@ async def run(args):
             except asyncio.TimeoutError:
                 pass
     finally:
+        await ui.web.close()  # Accept no new work during shutdown or restore.
         if startup and not startup.done(): startup.cancel()
         if startup: await asyncio.gather(startup,return_exceptions=True)
         for task in list(ui.tasks): task.cancel()
