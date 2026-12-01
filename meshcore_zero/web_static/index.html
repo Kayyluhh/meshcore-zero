@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeshCore Zero</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<section id="pair" hidden>
+  <form id="pair-form">
+    <h1>Pair this browser</h1>
+    <p>On the Cardputer, open Settings, then Web interface, then Pair a browser.</p>
+    <input id="code" aria-label="6-digit pairing code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000">
+    <button>Pair</button>
+    <p id="pair-error" role="alert"></p>
+  </form>
+</section>
+<aside>
+  <header><h1 id="name">MeshCore Zero</h1><p id="radio" role="status">Connecting…</p><button id="logout" type="button" hidden>Sign out</button></header>
+  <nav id="chats" aria-label="Conversations"></nav>
+  <form id="join"><input id="channel" aria-label="Channel name" placeholder="#channel" maxlength="31" autocomplete="off"><button>Join</button></form>
+  <div id="views"><button data-view="nodes" type="button">Nodes</button></div>
+</aside>
+<main>
+  <header><button id="back" type="button" aria-label="Back to conversations">‹</button><h2 id="title">Choose a conversation</h2></header>
+  <div id="content"></div>
+  <p id="notice" role="alert"></p>
+  <form id="compose" hidden><textarea id="text" rows="1" aria-label="Message" placeholder="Message"></textarea><span id="count" aria-label="Bytes left"></span><button id="send">Send</button></form>
+</main>
+<script src="/app.js"></script>
+<script src="/start.js"></script>
+</body>
+</html>

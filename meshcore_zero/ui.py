@@ -70,6 +70,10 @@ class UI:
         self.channel_ui = ChannelUI(self)
         from .protocol_ui import ProtocolUI
         self.protocol_ui = ProtocolUI(self)
+        from .web import WebControl
+        self.web = WebControl(self)
+        from .web_ui import WebUI
+        self.web_ui = WebUI(self)
         from .gps import GPS
         self.gps = GPS(self)
         from .map_ui import MapUI
@@ -149,7 +153,7 @@ class UI:
             tuple(self.startup_release) if self.startup_release else None, self.startup_update_choice,
             self.repeater_state, self.repeater_choice, len(self.repeater_password),
             repr(self.repeater_stats), self.repeater_clock, self.repeater_error,
-            self.leave_target['id'] if self.leave_target else None,self.leave_choice,self.identity_ui.render_key(),self.channel_ui.render_key(),self.protocol_ui.render_key(),self.backup_ui.render_key(),self.map_ui.render_key(),self.join_ui.render_key(),
+            self.leave_target['id'] if self.leave_target else None,self.leave_choice,self.identity_ui.render_key(),self.channel_ui.render_key(),self.protocol_ui.render_key(),self.web_ui.render_key(),self.backup_ui.render_key(),self.map_ui.render_key(),self.join_ui.render_key(),
             self.backend.state if self.backend else '',
             self.backend.error if self.backend else '')
 
@@ -271,6 +275,7 @@ class UI:
             return (self.join_ui.type,self.join_ui.field) in ((0,1),(1,1),(1,2))
         if self.screen=='channel_options':return self.channel_ui.state=='scope'
         if self.screen=='protocol':return self.protocol_ui.state=='scope'
+        if self.screen=='web':return self.web_ui.state=='port'
         if self.screen=='identity':return self.identity_ui.state in ('input','file')
         if self.screen=='backup':return self.backup_ui.state in ('password','repeat','path')
         if self.screen=='repeater':return self.repeater_state=='password'
@@ -326,6 +331,9 @@ class UI:
             return
         if self.screen=='protocol':
             await self.protocol_ui.key(key)
+            return
+        if self.screen=='web':
+            await self.web_ui.key(key)
             return
         if self.screen=='channel_options':
             await self.channel_ui.key(key)
@@ -428,7 +436,7 @@ class UI:
                 self.running = False
             return
         if self.screen in ('inbox', 'nodes', 'settings'):
-            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.nodes()) if self.screen == 'nodes' else 10
+            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.nodes()) if self.screen == 'nodes' else 11
             if key=='backspace' and self.screen=='inbox' and count:
                 chat=self.store.chats()[min(self.selected,count-1)]
                 if chat['kind']=='channel':self.channel_ui.open(chat)
@@ -479,6 +487,8 @@ class UI:
                         self.map_ui.open_sharing()
                     elif self.selected == 9:
                         self.protocol_ui.open()
+                    elif self.selected == 10:
+                        self.web_ui.open()
                     elif self.backend and self.backend.engine:
                         try:
                             await self.backend.announce()
@@ -583,6 +593,7 @@ class UI:
         if self.screen in ('map','map_position','map_details','gps_sharing'):return self.map_ui.draw()
         if self.screen=='backup':return self.backup_ui.draw()
         if self.screen=='protocol':return self.protocol_ui.draw()
+        if self.screen=='web':return self.web_ui.draw()
         if self.screen=='channel_options':return self.channel_ui.draw()
         if self.screen=='identity':return self.identity_ui.draw()
         if self.leave_target:return self.draw_leave()
@@ -709,8 +720,9 @@ class UI:
             hint='↑↓ select   Enter save   R refresh   Esc back'
         elif self.screen == 'settings':
             cr = radio_config(self.store)['coding_rate']
+            from .web import web_enabled
             from .preset_catalog import selected_profile
-            labels=['Region: '+selected_profile(self.store,self.store.get('region','US'))['title']+'  (restart to apply)', f'Coding rate: 4/{cr}  (restart to apply)', 'Name: '+self.store.get('name','MeshCore Zero'), 'Announce this node', 'Update app', 'Message sound: '+self.store.get('message_sound','on').title(), 'Identity: import / export', 'Backup / restore', 'GPS broadcasting: '+self.store.get('gps_broadcast','off').title(), 'Scope / path hash']
+            labels=['Region: '+selected_profile(self.store,self.store.get('region','US'))['title']+'  (restart to apply)', f'Coding rate: 4/{cr}  (restart to apply)', 'Name: '+self.store.get('name','MeshCore Zero'), 'Announce this node', 'Update app', 'Message sound: '+self.store.get('message_sound','on').title(), 'Identity: import / export', 'Backup / restore', 'GPS broadcasting: '+self.store.get('gps_broadcast','off').title(), 'Scope / path hash', 'Web interface: '+('On' if web_enabled(self.store) else 'Off')]
             start=max(0,self.selected-4)
             for i in range(start,min(len(labels),start+5)):
                 label=labels[i]

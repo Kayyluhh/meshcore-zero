@@ -73,6 +73,7 @@ async def run(args):
         gps_task=asyncio.create_task(ui.gps.run(advert_task))
         ui.tasks.add(gps_task)
         gps_task.add_done_callback(ui.tasks.discard)
+        await ui.web.apply()
         previous=None
         started=loop.time()
         while ui.running and (not args.duration or loop.time()-started<args.duration):
@@ -92,6 +93,7 @@ async def run(args):
             except asyncio.TimeoutError:
                 pass
     finally:
+        await ui.web.close()  # Accept no new work during shutdown or restore.
         if startup and not startup.done(): startup.cancel()
         if startup: await asyncio.gather(startup,return_exceptions=True)
         for task in list(ui.tasks): task.cancel()
