@@ -2,6 +2,8 @@
 
 ## 0.1.33 — 2026-12-02
 
+- Refresh README screenshots from the current UI with fictional data, add a six-screen gallery and quick navigation, and move detailed instructions into a linked user guide. Correct outdated GPS and release-specific wording.
+
 - Prioritize nodes with saved repeater passwords in the Nodes list.
 - Add S → Settings from a successful repeater status page: read/edit name, owner info, flood advert interval and path hash size through the authenticated remote CLI. Require explicit Apply confirmation and a successful repeater reply; report denied, unsupported and unanswered commands without claiming success.
 
