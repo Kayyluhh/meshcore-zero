@@ -1,4 +1,4 @@
-"""Read-only, authenticated repeater status; credentials never enter storage."""
+"""Authenticated repeater status; optional password storage is handled separately."""
 import asyncio
 from datetime import datetime, timezone
 

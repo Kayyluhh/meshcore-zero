@@ -95,6 +95,8 @@ class UI:
         self.repeater_task = None
         from .repeater_passwords import RepeaterPasswords
         self.repeater_passwords = RepeaterPasswords(store)
+        from .repeater_settings import RepeaterSettings
+        self.repeater_settings = RepeaterSettings(self)
         self.battery = None
         import asyncio
         self.launch_state = ''
@@ -152,7 +154,7 @@ class UI:
             repr(self.experimental_entry),self.experimental_choice,
             tuple(self.startup_release) if self.startup_release else None, self.startup_update_choice,
             self.repeater_state, self.repeater_choice, len(self.repeater_password),
-            repr(self.repeater_stats), self.repeater_clock, self.repeater_error,
+            repr(self.repeater_stats), self.repeater_clock, self.repeater_error, self.repeater_settings.render_key(),
             self.leave_target['id'] if self.leave_target else None,self.leave_choice,self.identity_ui.render_key(),self.channel_ui.render_key(),self.protocol_ui.render_key(),self.web_ui.render_key(),self.backup_ui.render_key(),self.map_ui.render_key(),self.join_ui.render_key(),
             self.backend.state if self.backend else '',
             self.backend.error if self.backend else '')
@@ -194,7 +196,8 @@ class UI:
 
     def nodes(self):
         import json
-        return [json.loads(r[0]) for r in self.store.db.execute('SELECT data FROM nodes ORDER BY key')]
+        return [json.loads(r[0]) for r in self.store.db.execute('''SELECT n.data FROM nodes n
+            ORDER BY EXISTS(SELECT 1 FROM repeater_passwords p WHERE p.public_key=n.key) DESC, n.key''')]
 
     def local_name(self):
         if self.backend and self.backend.engine:
@@ -279,6 +282,7 @@ class UI:
         if self.screen=='identity':return self.identity_ui.state in ('input','file')
         if self.screen=='backup':return self.backup_ui.state in ('password','repeat','path')
         if self.screen=='repeater':return self.repeater_state=='password'
+        if self.screen=='repeater_settings':return self.repeater_settings.state=='edit'
         if self.screen=='update':return self.update_state=='password'
         # Unknown/new screens keep letters until their focus behavior is defined.
         return self.screen not in ('inbox','nodes','settings','regions','map','map_details','gps_sharing')
@@ -335,6 +339,9 @@ class UI:
         if self.screen=='web':
             await self.web_ui.key(key)
             return
+        if self.screen=='repeater_settings':
+            await self.repeater_settings.key(key)
+            return
         if self.screen=='channel_options':
             await self.channel_ui.key(key)
             return
@@ -357,7 +364,9 @@ class UI:
                 except ValueError as exc:self.notice(str(exc))
             return
         if self.screen == 'repeater':
-            if key == 'escape':
+            if key.lower() == 's' and self.repeater_state == 'result':
+                self.repeater_settings.open()
+            elif key == 'escape':
                 if self.repeater_task and not self.repeater_task.done():self.repeater_task.cancel()
                 self.repeater_password=''
                 self.screen='nodes'
@@ -663,6 +672,8 @@ class UI:
                 kind={1:'Chat',2:'Repeater',3:'Room server'}.get(node.get('adv_type'),'Node')
                 text(12,y+18,kind+' · '+node['public_key'][:12],MUTED,10)
             hint = '↑↓ select    Enter open    Esc back'
+        elif self.screen == 'repeater_settings':
+            hint=self.repeater_settings.draw(d,text)
         elif self.screen == 'repeater':
             text(10,25,self.repeater.get('name','Repeater'),size=13,bold=True,width=300)
             if self.repeater_state in ('confirm','save'):
@@ -697,7 +708,7 @@ class UI:
                     text(10,y,label,MUTED,10,width=85)
                     text(98,y,value,TEXT,10,width=214)
                 text(10,143,'*Estimated for single-cell Li-ion; voltage reported',MUTED,8,width=300)
-                hint='Enter request again   Backspace forget   Esc back'
+                hint='S settings   Enter refresh   Esc back'
         elif self.screen == 'regions':
             regions=list(self.region_choices())
             start=max(0,self.selected-3)
@@ -840,7 +851,7 @@ class UI:
     def active_tab(self):
         if self.screen in ('inbox','chat','channel_options'): return 0
         if self.screen == 'join': return 1
-        if self.screen in ('nodes','repeater'): return 2
+        if self.screen in ('nodes','repeater','repeater_settings'): return 2
         if self.screen in ('map','map_position','map_details'): return 3
         return 4
 

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.33 — 2026-12-02
+
+- Prioritize nodes with saved repeater passwords in the Nodes list.
+- Add S → Settings from a successful repeater status page: read/edit name, owner info, flood advert interval and path hash size through the authenticated remote CLI. Require explicit Apply confirmation and a successful repeater reply; report denied, unsupported and unanswered commands without claiming success.
 
 - Add an optional browser client (Settings > Web interface) for conversations, sending, joining hashtag channels and browsing nodes. Off by default. It serves this device only, for use through an SSH tunnel, unless Wi-Fi access is allowed; Wi-Fi access pairs each browser with a one-time code shown on the device.
 - Browser client: add a Signal view with live reception, traffic, damaged packets and named-spot comparison, held in memory only.
