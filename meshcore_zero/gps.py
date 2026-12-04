@@ -1,4 +1,4 @@
-"""CAP GNSS input only: checksum-checked NMEA, no receiver commands or GPS logs."""
+"""CAP GNSS input only: local GPSD or checksum-checked NMEA; no receiver configuration or GPS logs."""
 import asyncio
 from dataclasses import dataclass
 import fcntl
@@ -87,21 +87,32 @@ class SerialInput:
             except (OSError,termios.error):pass
             finally:os.close(self.fd);self.fd=None
 
-async def port_available():
+async def port_available(ignore_gpsd=False):
     try:
         cmdline=Path('/proc/cmdline').read_text()
         if any(part.startswith(('console=ttyS0','console=serial0','console=ttyAMA0')) for part in cmdline.split()):return False
-        p=await asyncio.create_subprocess_exec('systemctl','is-active','gpsd.service','gpsd.socket','serial-getty@ttyS0.service',stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
+        units=('serial-getty@ttyS0.service',) if ignore_gpsd else ('gpsd.service','gpsd.socket','serial-getty@ttyS0.service')
+        p=await asyncio.create_subprocess_exec('systemctl','is-active',*units,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
         try:output,_=await asyncio.wait_for(p.communicate(),3)
         except BaseException:
             if p.returncode is None:p.kill()
             await p.communicate();raise
-        return not any(s in ('active','activating','reloading') for s in output.decode().split())
+        if any(s in ('active','activating','reloading') for s in output.decode().split()):return False
+        if ignore_gpsd:
+            # Even an unconfigured daemon may coexist with another UART client.
+            port='/dev/serial0' if Path('/dev/serial0').exists() else '/dev/ttyS0'
+            probe=await asyncio.create_subprocess_exec('fuser',port,stdout=asyncio.subprocess.DEVNULL,stderr=asyncio.subprocess.DEVNULL)
+            try:code=await asyncio.wait_for(probe.wait(),3)
+            except BaseException:
+                if probe.returncode is None:probe.kill()
+                await probe.wait();raise
+            if code!=1:return False
+        return True
     except (OSError,asyncio.TimeoutError):return False
 
 class GPS:
     def __init__(self,ui):
-        self.ui=ui;self.parser=NMEA();self.status='GPS idle';self.serial=None
+        self.ui=ui;self.parser=NMEA();self.status='GPS idle';self.serial=None;self.source=''
         self.last_broadcast=float('-inf');self.retry_at=0
     def fresh(self):return self.parser.fresh()
     def revision(self):
@@ -118,14 +129,28 @@ class GPS:
                     self.close();self.status='GPS idle' if ready else 'GPS needs active CAP'
                 elif self.serial is None and time.monotonic()>=retry:
                     retry=time.monotonic()+10
-                    if await port_available():
-                        try:self.serial=SerialInput('/dev/serial0' if Path('/dev/serial0').exists() else '/dev/ttyS0');self.status='Waiting for GPS'
-                        except (OSError,termios.error):self.status='GPS port unavailable'
-                    else:self.status='GPS port busy'
+                    from .gpsd import GPSDInput,GPSDNoCAP
+                    unmanaged=False
+                    try:
+                        self.serial=await GPSDInput.connect();self.source='GPSD'
+                        self.status='GPSD · waiting'
+                    except (OSError,ValueError,asyncio.TimeoutError) as exc:
+                        unmanaged=isinstance(exc,GPSDNoCAP)
+                        if await (port_available(ignore_gpsd=True) if unmanaged else port_available()):
+                            try:
+                                self.serial=SerialInput('/dev/serial0' if Path('/dev/serial0').exists() else '/dev/ttyS0')
+                                self.source='UART';self.status='Waiting for GPS'
+                            except (OSError,termios.error):self.status='GPS port unavailable'
+                        else:self.status='GPS service unavailable'
                 if self.serial:
                     try:
-                        for line in self.serial.read():self.parser.feed(line)
-                        self.status='GPS fix' if self.fresh() else 'Waiting for GPS'
+                        if getattr(self.serial,'gpsd',False):
+                            from .gpsd import feed
+                            for data in self.serial.read():feed(self.parser,data)
+                            self.status='GPSD fix' if self.fresh() else 'GPSD · waiting'
+                        else:
+                            for line in self.serial.read():self.parser.feed(line)
+                            self.status='GPS fix' if self.fresh() else 'Waiting for GPS'
                     except (OSError,termios.error):self.close();self.status='GPS disconnected';retry=time.monotonic()+10
                 if ready:
                     backend.update_location_policy()
@@ -142,6 +167,7 @@ class GPS:
         finally:self.close()
     def close(self):
         if self.serial:self.serial.close();self.serial=None
+        self.source='';self.parser.fix=None;self.parser.satellites=None
 
 class LocationPrivacyMixin:
     """Recheck sharing immediately before SX1262 SetTx, including queued adverts."""

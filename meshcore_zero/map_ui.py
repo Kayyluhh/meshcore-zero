@@ -62,7 +62,7 @@ class MapUI:
         return (self.zoom,self.selected_key,self.state,self.input,self.share_choice,self.ui.gps.revision() if active else None,int(time.time())//60 if active else None)
     def centre(self):
         fix=self.ui.gps.fresh()
-        if fix:return (fix.latitude,fix.longitude),'GPS fix'
+        if fix:return (fix.latitude,fix.longitude),'GPSD fix' if self.ui.gps.source=='GPSD' else 'GPS fix'
         last=self.ui.gps.parser.last_fix
         if last and 0<=time.monotonic()-last.updated<=LAST_FIX_SECONDS:return (last.latitude,last.longitude),'Last GPS'
         try:manual=manual_position(self.ui.store.get('map_position',''))

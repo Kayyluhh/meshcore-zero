@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.34 — 2026-12-04
+
+- Fix issue #12: use an existing local GPSD daemon instead of rejecting an active gpsd.socket. Discover the CAP receiver, share its read-only TPV/SKY stream, reconnect after disconnects, and retain direct UART fallback without stopping services.
+- If GPSD explicitly has no CAP receiver configured, allow UART fallback only after console/service and port-owner checks. Bound stream buffers, ignore other receivers, reject stale/invalid cached fixes, and preserve opt-in location broadcasting.
+
 ## 0.1.33 — 2026-12-02
 
 - Refresh README screenshots from the current UI with fictional data, add a six-screen gallery and quick navigation, and move detailed instructions into a linked user guide. Correct outdated GPS and release-specific wording.

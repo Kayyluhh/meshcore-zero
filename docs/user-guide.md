@@ -110,6 +110,10 @@ It does not download street maps or estimate distance from signal strength.
   signal measurements describe the last radio leg, which may be a relay, not a
   direct link to the mapped node. Positions older than 24 hours are marked older.
 
+MeshCore first checks **local GPSD** at `127.0.0.1:2947`. If GPSD manages the CAP receiver, MeshCore shares its GPS stream rather than opening the UART itself. The map shows **GPSD fix** or **GPSD · waiting**. There is no need to stop or disable `gpsd.socket`/`gpsd.service`. This does not install GPSD, change its configuration, or stop other apps. Only the CAP receiver's reports are used; stale cached fixes are rejected. Keep the device clock correct so report freshness can be checked.
+
+If GPSD is not installed/reachable, MeshCore retains direct UART input when the port is available. If GPSD is reachable but explicitly reports no CAP receiver, direct UART fallback also requires a successful check that no other process owns the port. An active console or a daemon whose ownership cannot be checked remains protected. **GPS service unavailable** means neither input path could safely be opened.
+
 Both supported CAPs provide GPS NMEA over the Zero's `/dev/serial0` UART (fallback
 `/dev/ttyS0`) at 115200 baud. GPS is read while viewing Map or while broadcasting
 is enabled. No receiver configuration commands are sent. The app restores the

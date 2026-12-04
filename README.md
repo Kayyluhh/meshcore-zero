@@ -118,7 +118,7 @@ sleep wakes the screen without activating anything.
 | **Private channels** | Join with a shared Hex or Base64 key; channel keys stay masked on entry |
 | **Channel options** | Mute notifications, set a scope override, clear history, or leave a channel |
 | **Nodes and repeaters** | Discover nodes, start DMs, prioritize saved passwords, request repeater status, and edit supported settings |
-| **Map and GPS** | See advertised node positions on an offline radar; use GPS or a manual centre; optionally share fresh GPS fixes |
+| **Map and GPS** | See advertised node positions on an offline radar; share local GPSD or use direct GPS/UART or a manual centre; optionally broadcast fresh fixes |
 | **Regional presets** | Automatically detect either supported CAP; choose community presets including Scotland, Slovakia, Hungary, and experimental Japan |
 | **Identity and backups** | Import/export firmware-compatible identities; create and restore password-encrypted full backups |
 | **Browser client** | Optional conversations, node browsing, signal charts, and an offline map through a browser; off by default |
