@@ -2,6 +2,8 @@
 
 ## 0.1.34 — 2026-12-04
 
+- Verify 199 local/ARM64 tests, GitHub ARM64 packaging, APPLaunch startup, physical LCD refresh and keyboard response. Receive a fresh fix and satellite reports through a real local GPSD daemon; preserve identity, conversations and history, with location sharing kept off.
+
 - Fix issue #12: use an existing local GPSD daemon instead of rejecting an active gpsd.socket. Discover the CAP receiver, share its read-only TPV/SKY stream, reconnect after disconnects, and retain direct UART fallback without stopping services.
 - If GPSD explicitly has no CAP receiver configured, allow UART fallback only after console/service and port-owner checks. Bound stream buffers, ignore other receivers, reject stale/invalid cached fixes, and preserve opt-in location broadcasting.
 
