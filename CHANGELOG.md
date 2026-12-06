@@ -2,6 +2,8 @@
 
 ## 0.1.36 — 2026-12-05
 
+- Pass 209 local/ARM64 tests and GitHub CI; install/open through APPLaunch. Verify Never stays lit beyond 30s, 30s blanks the physical backlight, and the wake Enter is consumed without cycling the setting. Preserve private app data and verify the system configuration remains unchanged.
+
 - Change Reply to insert only `@Display name: `, preserving existing draft text and omitting the original message body. Keep radio byte-limit validation and explicit Enter-to-send.
 
 - Add Settings → Auto-dim: 30s, 60s, 300s, Never; default to 30s. Apply changes immediately and persist them in local settings and encrypted backups.
