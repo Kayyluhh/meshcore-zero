@@ -42,7 +42,7 @@ class ActionsTests(unittest.IsolatedAsyncioTestCase):
         self.store.add('#testing','Later','Arrives while the menu is open')
         self.ui.render();self.assertEqual(self.ui.message_actions.target['id'],old)
         self.ui.render();await self.ui.key('enter')
-        self.assertEqual(self.ui.screen,'chat');self.assertIn('Meet near the park?',self.ui.draft)
+        self.assertEqual(self.ui.screen,'chat');self.assertTrue(self.ui.draft.startswith('@Ari 🪐: '));self.assertNotIn('Meet near the park?',self.ui.draft)
         self.assertIn('My existing draft',self.ui.draft);self.assertIsNone(self.ui.message_actions.selected)
         self.assertEqual(len(self.store.history('#testing')),3)
         await self.ui.key('f');await self.ui.key('x');self.assertTrue(self.ui.draft.endswith('draftfx'))

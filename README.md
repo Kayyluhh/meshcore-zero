@@ -107,8 +107,9 @@ hashtag channels use **#**, private channels use a lock, and DMs use **@**.
 | **S** on a successful repeater status page | Open repeater settings |
 | **Esc** | Go back; from Chats, exit to the launcher |
 
-Letters type normally in focused text fields. The first keypress after display
-sleep wakes the screen without activating anything.
+Letters type normally in focused text fields. **Settings → Auto-dim** offers **30s** (default), **60s**, **300s**, or **Never**,
+independent of system DarkTime. The first keypress after display sleep wakes the
+screen without activating anything.
 
 [Full controls and everyday use →](docs/user-guide.md#everyday-use)
 
@@ -124,7 +125,7 @@ sleep wakes the screen without activating anything.
 | **Regional presets** | Automatically detect either supported CAP; choose community presets including Scotland, Slovakia, Hungary, and experimental Japan |
 | **Identity and backups** | Import/export firmware-compatible identities; create and restore password-encrypted full backups |
 | **Browser client** | Optional conversations, node browsing, signal charts, and an offline map through a browser; off by default |
-| **Everyday convenience** | Battery icon or percentage, message chimes, system DarkTime display sleep, startup update checks, and in-app update progress |
+| **Everyday convenience** | Battery icon or percentage, message chimes, adjustable auto-dim, startup update checks, and in-app update progress |
 
 ### Find the details
 

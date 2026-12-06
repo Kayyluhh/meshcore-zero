@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.36 — 2026-12-05
+
+- Change Reply to insert only `@Display name: `, preserving existing draft text and omitting the original message body. Keep radio byte-limit validation and explicit Enter-to-send.
+
+- Add Settings → Auto-dim: 30s, 60s, 300s, Never; default to 30s. Apply changes immediately and persist them in local settings and encrypted backups.
+- Use this app-local timeout while MeshCore is open, leave system DarkTime unchanged, and keep wake-key consumption, active radio reception while dark, and brightness restoration on exit.
+
 ## 0.1.35 — 2026-12-05
 
 - Pass 206 local and ARM64 tests, install/open through APPLaunch, verify physical Nodes search and percentage display, and exercise real #testing reply transmission and captured echo-route viewing. Preserve identity, joined conversations and original message history.

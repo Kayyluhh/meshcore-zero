@@ -44,6 +44,7 @@ class UI:
         self.toast = ''
         self.toast_until = 0
         self.running = True
+        self.screen_idle=None
         self.tasks = set()
         self.fonts = {}
         self.text = Text(self.font)
@@ -479,7 +480,7 @@ class UI:
                 self.running = False
             return
         if self.screen in ('inbox', 'nodes', 'settings'):
-            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.visible_nodes()) if self.screen == 'nodes' else 12
+            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.visible_nodes()) if self.screen == 'nodes' else 13
             if key=='backspace' and self.screen=='inbox' and count:
                 chat=self.store.chats()[min(self.selected,count-1)]
                 if chat['kind']=='channel':self.channel_ui.open(chat)
@@ -534,6 +535,11 @@ class UI:
                         self.web_ui.open()
                     elif self.selected == 11:
                         self.store.set('battery_display','percent' if self.store.get('battery_display','icon')=='icon' else 'icon')
+                    elif self.selected == 12:
+                        from .screen_idle import AUTO_DIM,auto_dim
+                        value=AUTO_DIM[(AUTO_DIM.index(auto_dim(self.store))+1)%len(AUTO_DIM)]
+                        self.store.set('auto_dim',value)
+                        if self.screen_idle:await self.screen_idle.set_timeout(value)
                     elif self.backend and self.backend.engine:
                         try:
                             await self.backend.announce()
@@ -771,7 +777,8 @@ class UI:
             cr = radio_config(self.store)['coding_rate']
             from .web import web_enabled
             from .preset_catalog import selected_profile
-            labels=['Region: '+selected_profile(self.store,self.store.get('region','US'))['title']+'  (restart to apply)', f'Coding rate: 4/{cr}  (restart to apply)', 'Name: '+self.store.get('name','MeshCore Zero'), 'Announce this node', 'Update app', 'Message sound: '+self.store.get('message_sound','on').title(), 'Identity: import / export', 'Backup / restore', 'GPS broadcasting: '+self.store.get('gps_broadcast','off').title(), 'Scope / path hash', 'Web interface: '+('On' if web_enabled(self.store) else 'Off'), 'Battery display: '+('Percentage' if self.store.get('battery_display','icon')=='percent' else 'Icon')]
+            from .screen_idle import auto_dim,dim_label
+            labels=['Region: '+selected_profile(self.store,self.store.get('region','US'))['title']+'  (restart to apply)', f'Coding rate: 4/{cr}  (restart to apply)', 'Name: '+self.store.get('name','MeshCore Zero'), 'Announce this node', 'Update app', 'Message sound: '+self.store.get('message_sound','on').title(), 'Identity: import / export', 'Backup / restore', 'GPS broadcasting: '+self.store.get('gps_broadcast','off').title(), 'Scope / path hash', 'Web interface: '+('On' if web_enabled(self.store) else 'Off'), 'Battery display: '+('Percentage' if self.store.get('battery_display','icon')=='percent' else 'Icon'), 'Auto-dim: '+dim_label(auto_dim(self.store))]
             start=max(0,self.selected-4)
             for i in range(start,min(len(labels),start+5)):
                 label=labels[i]

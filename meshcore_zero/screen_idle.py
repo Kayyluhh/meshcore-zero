@@ -1,4 +1,4 @@
-"""Honor APPLaunch DarkTime without changing the user's system configuration."""
+"""App-local timeout with wake-key consumption; never rewrite system settings."""
 import asyncio
 import json
 import logging
@@ -8,14 +8,24 @@ import time
 log = logging.getLogger(__name__)
 
 
+AUTO_DIM=(30,60,300,0)
+
+def auto_dim(store):
+    try:value=int(store.get('auto_dim','30'))
+    except (TypeError,ValueError):return 30
+    return value if value in AUTO_DIM else 30
+
+def dim_label(value):return 'Never' if value==0 else str(value)+'s'
+
 class ScreenIdle:
-    def __init__(self, config=None, backlight=None, clock=time.monotonic):
+    def __init__(self, config=None, backlight=None, clock=time.monotonic, timeout=None):
         self.config = config or Path.home()/'.config/cardputerzero/config.json'
         self.backlight = backlight or Path('/sys/class/backlight/backlight/brightness')
         self.clock = clock
         self.last_activity = clock()
         self.next_refresh = 0
-        self.timeout = 30
+        self.app_timeout = timeout
+        self.timeout = 30 if timeout is None else timeout
         self.brightness = 40
         self.sleeping = False
         self.owned = False
@@ -31,7 +41,7 @@ class ScreenIdle:
                 try:
                     settings = json.loads(self.config.read_text())
                     timeout = int(settings.get('dark_time', 30))
-                    if timeout >= 0:
+                    if self.app_timeout is None and timeout >= 0:
                         self.timeout = timeout  # Zero is the launcher's Never setting.
                     saved = int(settings.get('brightness', self.brightness))
                     if saved > 0:
@@ -51,10 +61,17 @@ class ScreenIdle:
             elif not self.sleeping and now-self.last_activity >= self.timeout:
                 self.backlight.write_text('0')
                 self.sleeping = self.owned = True
-                log.info('Display asleep after DarkTime=%ss; radio remains active', self.timeout)
+                log.info('Display asleep after %ss; radio remains active', self.timeout)
         except (OSError, ValueError):
             log.warning('Screen timeout unavailable', exc_info=True)
             self.failed = True
+
+    async def set_timeout(self, value):
+        if value not in AUTO_DIM:raise ValueError('Invalid auto-dim interval')
+        async with self.lock:
+            self.app_timeout=self.timeout=value
+            self.last_activity=self.clock()
+            await asyncio.to_thread(self.restore)
 
     def restore(self):
         if self.owned:

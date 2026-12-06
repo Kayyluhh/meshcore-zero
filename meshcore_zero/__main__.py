@@ -31,9 +31,10 @@ async def run(args):
     from .radio import Backend
     fb=keyboard=None
     startup=None
-    from .screen_idle import ScreenIdle
+    from .screen_idle import ScreenIdle,auto_dim
     from .sound import MessageSound
-    screen_idle=ScreenIdle()
+    screen_idle=ScreenIdle(timeout=auto_dim(store))
+    ui.screen_idle=screen_idle
     sound=MessageSound(store)
     input_ready=asyncio.Event()
     backend=Backend(store,ui.notice,sound.received)

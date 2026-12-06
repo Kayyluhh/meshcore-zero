@@ -28,10 +28,6 @@ def capture_route(packet,rssi,snr):
     return raw if valid_route(raw) else None
 
 
-def clipped(text,limit):
-    return text.encode()[:max(0,limit)].decode('utf-8','ignore')
-
-
 class MessageActions:
     def __init__(self,ui):
         self.ui=ui;self.selected=None;self.target=None;self.choice=0;self.offset=0
@@ -85,10 +81,9 @@ class MessageActions:
         name=u.local_name() if m['status']!='received' and m['sender']=='You' else m['sender']
         overhead=len((u.local_name()+': ').encode())
         budget=(16 if getattr(u.backend,'region',u.store.get('region','US'))=='JP' else 150)-overhead
-        if budget<32:raise ValueError('Radio limit too short for a reply quote')
-        name=clipped(' '.join(name.split()),24)
-        excerpt=clipped(' '.join(m['text'].split()),min(36,budget-32))
-        prefix=clipped('> '+name+': '+excerpt,min(72,budget-16))+' | '
+        name=' '.join(name.split())
+        prefix='@'+name+': '
+        if len(prefix.encode())>=budget:raise ValueError('Radio limit too short for a reply name')
         if len((prefix+u.draft).encode())>budget:raise ValueError('Shorten your draft before replying')
         u.draft=prefix+u.draft;u.drafts[u.chat['id']]=u.draft
         self.selected=None;u.scroll=0;u.screen='chat';u.notice('Reply draft · edit before sending')
