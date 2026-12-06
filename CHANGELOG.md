@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.35 — 2026-12-05
+
+- Pass 206 local and ARM64 tests, install/open through APPLaunch, verify physical Nodes search and percentage display, and exercise real #testing reply transmission and captured echo-route viewing. Preserve identity, joined conversations and original message history.
+
+- Add / search on Nodes for case-insensitive names and public keys, with literal text entry and saved-password priority preserved.
+- Add highlighted channel-message selection with Up/Down and Enter → Reply / View route. Replies create editable, size-checked plain-text quotes without sending automatically or discarding drafts. New messages and scrolling down to the newest message restore bottom-follow; open action menus keep a stable target.
+- Capture the first observed incoming or echoed channel path with 1/2/3-byte hop hashes and last-leg signal measurements. Show unknown/ambiguous hash matches honestly; old messages and direct packets explicitly report unavailable route details. Include route metadata in encrypted backups while accepting older backups.
+- Add Settings → Battery display: Icon / Percentage. Keep Icon as the default and use only the existing fuel-gauge reading.
+
 ## 0.1.34 — 2026-12-04
 
 - Publish v0.1.34 to GitHub and the Cardputer app store (submission #1303); verify matching package checksums in both live store registries. Reply to issue #12 and keep it open for the reporter’s confirmation.

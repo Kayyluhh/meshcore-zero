@@ -43,10 +43,11 @@ class Store:
         if 'muted' not in chat_columns:self.db.execute('ALTER TABLE chats ADD COLUMN muted INTEGER NOT NULL DEFAULT 0')
         if 'scope' not in chat_columns:self.db.execute('ALTER TABLE chats ADD COLUMN scope TEXT')
         columns={row[1] for row in self.db.execute('PRAGMA table_info(messages)')}
-        for name,kind in (('tx_hash','TEXT'),('heard_at','INTEGER'),('heard_hops','INTEGER')):
+        for name,kind in (('tx_hash','TEXT'),('heard_at','INTEGER'),('heard_hops','INTEGER'),('route','TEXT')):
             if name not in columns:
                 self.db.execute(f'ALTER TABLE messages ADD COLUMN {name} {kind}')
         self.db.execute('CREATE INDEX IF NOT EXISTS outgoing_hash ON messages(tx_hash)')
+        self.db.execute('CREATE INDEX IF NOT EXISTS received_hash ON messages(lower(token))')
         # Pending messages are never silently retransmitted after a crash.
         self.db.execute("UPDATE messages SET status='interrupted' WHERE status='sending'")
         if self.get('channels_initialized') is None:
@@ -121,12 +122,18 @@ class Store:
         rows = self.db.execute("SELECT * FROM messages WHERE chat=? ORDER BY id DESC LIMIT ?", (chat, limit)).fetchall()
         return [dict(r) for r in reversed(rows)]
 
-    def add(self, chat, sender, text, timestamp=None, status='received', token=None, unread=False):
+    def add(self, chat, sender, text, timestamp=None, status='received', token=None, unread=False, route=None):
         with self.db:
-            cur = self.db.execute("INSERT OR IGNORE INTO messages(chat,sender,text,timestamp,status,token) VALUES(?,?,?,?,?,?)", (chat, sender, text, timestamp or int(time.time()), status, token))
+            cur = self.db.execute("INSERT OR IGNORE INTO messages(chat,sender,text,timestamp,status,token,route) VALUES(?,?,?,?,?,?,?)", (chat, sender, text, timestamp or int(time.time()), status, token, route))
             if cur.rowcount and unread:
                 self.db.execute("UPDATE chats SET unread=unread+1 WHERE id=?", (chat,))
             return cur.lastrowid if cur.rowcount else None
+
+    def record_route(self, packet_hash, route):
+        if not route:return
+        with self.db:
+            self.db.execute("""UPDATE messages SET route=? WHERE route IS NULL AND
+                ((status='received' AND lower(token)=?) OR tx_hash=?)""",(route,packet_hash.lower(),packet_hash.lower()))
 
     def status(self, mid, status):
         with self.db:

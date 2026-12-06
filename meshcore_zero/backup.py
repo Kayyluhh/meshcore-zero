@@ -19,7 +19,7 @@ MEMORY=16*1024*1024
 TABLES={
  'settings':['key','value'],
  'chats':['id','name','kind','secret','unread','muted','scope'],
- 'messages':['id','chat','sender','text','timestamp','status','token','tx_hash','heard_at','heard_hops'],
+ 'messages':['id','chat','sender','text','timestamp','status','token','tx_hash','heard_at','heard_hops','route'],
  'nodes':['key','data'],
 }
 
@@ -68,12 +68,14 @@ def validate(data):
         rows=data[table]
         if not isinstance(rows,list) or len(rows)>100000:fail()
         for row in rows:
+            if table=='messages' and isinstance(row,dict) and set(row)==set(columns)-{'route'}:row['route']=None
             if not isinstance(row,dict) or set(row)!=set(columns):fail()
             if any(not isinstance(v,(str,int,type(None))) or isinstance(v,bool) for v in row.values()):fail()
             if any(isinstance(v,int) and not -(2**63)<=v<2**63 for v in row.values()):fail()
             if any(isinstance(v,str) and len(v)>1024*1024 for v in row.values()):fail()
     settings={r['key']:r['value'] for r in data['settings']}
     if len(settings)!=len(data['settings']) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in settings.items()):fail()
+    if settings.get('battery_display','icon') not in ('icon','percent'):fail()
     if settings.get('web_enabled','off') not in ('on','off'):fail()
     if settings.get('web_access','device') not in ('device','wifi'):fail()
     if 'web_port' in settings:
@@ -134,6 +136,9 @@ def validate(data):
             if not isinstance(r['token'],str) or r['token'] in tokens:fail()
             tokens.add(r['token'])
         if r['tx_hash'] is not None and not isinstance(r['tx_hash'],str):fail()
+        if r['route'] is not None:
+            from .message_actions import valid_route
+            if not isinstance(r['route'],str) or len(r['route'])>4096 or not valid_route(r['route']):fail()
         for k in ('heard_at','heard_hops'):
             if r[k] is not None and not isinstance(r[k],int):fail()
     nodekeys=set()

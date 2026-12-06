@@ -47,6 +47,7 @@ class Backend:
         self._outgoing_started = 0
         self._early_echoes = OrderedDict()
         self._advert_rx = OrderedDict()
+        self._message_routes = OrderedDict()
         self.gps = None
         from .signal_log import SignalLog
         self.signal = SignalLog()
@@ -143,6 +144,7 @@ class Backend:
             return
         packet_hash=packet.calculate_packet_hash().hex()
         self.store.bind_tx(self._outgoing_mid,packet_hash)
+        self.store.record_route(packet_hash,self._message_routes.pop(packet_hash,None))
         early=self._early_echoes.pop(packet_hash,None)
         if early and early[1] >= self._outgoing_started:
             self.store.heard(packet_hash,early[0])
@@ -156,7 +158,7 @@ class Backend:
         from openhop_core.protocol import Packet
         packet=Packet()
         try:
-            packet.read_from(data)
+            if not packet.read_from(data):return
             self.log_signal(packet,len(data),rssi,snr)
             if packet.get_payload_type()==4:
                 key=packet.calculate_packet_hash().hex()
@@ -164,6 +166,15 @@ class Backend:
                 self._advert_rx.move_to_end(key)
                 while len(self._advert_rx)>128:self._advert_rx.popitem(last=False)
                 return
+            if packet.get_payload_type()==5:
+                from .message_actions import capture_route
+                raw=capture_route(packet,rssi,snr)
+                packet_hash=packet.calculate_packet_hash().hex()
+                if raw:
+                    self._message_routes.setdefault(packet_hash,raw)
+                    self._message_routes.move_to_end(packet_hash)
+                    while len(self._message_routes)>256:self._message_routes.popitem(last=False)
+                    self.store.record_route(packet_hash,raw)
             if packet.get_payload_type()!=5 or packet.get_route_type() not in (0,1):
                 return
             hops=packet.get_path_hash_count()
@@ -221,7 +232,7 @@ class Backend:
                 return  # A late event from a removed/reused channel slot.
             sender, separator, body = event.text.partition(': ')
             mid = self.store.add(chat, sender if separator else event.sender_name, body if separator else event.text, event.timestamp,
-                token=event.packet_hash, unread=True)
+                token=event.packet_hash, unread=True,route=self._message_routes.pop((event.packet_hash or '').lower(),None))
             if mid is not None and not self.store.is_muted(chat):
                 self.notify('New message · ' + event.channel_name)
                 self.message_received()

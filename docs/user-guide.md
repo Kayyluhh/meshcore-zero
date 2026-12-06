@@ -5,6 +5,7 @@
 Detailed controls, setup, and recovery instructions. This guide follows the current `main` branch; check the [release notes](https://github.com/unagisan69/meshcore-zero/releases) for your installed version.
 
 - [Everyday use](#everyday-use)
+- [Message actions and routes](#message-actions-and-routes)
 - [Private channels](#private-channels)
 - [Message indicators](#message-indicators)
 - [Map and GPS](#map-and-gps)
@@ -47,6 +48,22 @@ Detailed controls, setup, and recovery instructions. This guide follows the curr
 The inbox combines channels and direct messages, with message previews and
 unread counts. A **globe** marks Public, **#** marks hashtag channels, a **lock** marks private
 channels, and **@** marks direct messages. Names and messages support offline color Unicode emoji.
+
+[Back to guide contents](#meshcore-zero-user-guide)
+
+## Message actions and routes
+
+**Node search:** in Nodes, press **/** and type a name or public-key fragment. Search is case-insensitive, and nodes with saved passwords remain first. Press **Enter** or Down to navigate the results. **Esc** clears the search. F/X/Z/C type normally in the search field.
+
+**Message selection:** in a channel, press **Up** (Fn arrow) to highlight the newest message. While selecting messages, F/X or Up/Down navigate older/newer messages; long messages scroll within the highlight. **Enter** opens **Reply** and **View route**. **Esc** returns to typing. Scrolling down to the newest message also returns to the composer and resumes following the latest messages. A new message resets the channel view to the bottom; an already-open action/route menu keeps its original target.
+
+**Reply** prepares a short plain-text quote plus any existing draft. Edit it before pressing Enter to send. This is compatible channel text, not a separate threaded-message protocol. Nothing is sent by choosing Reply. If the quote and draft exceed the radio budget, shorten the draft first; very short regional limits may leave insufficient room for a quote.
+
+**View route** shows the first received flood path, or the first observed echo path for your own message. It supports 1-, 2-, and 3-byte hop hashes. A matching node name is a hint, marked **?**; short hashes are not authenticated identities and can collide. Unknown hashes and multiple candidates are shown explicitly. Signal measurements describe only the last radio leg. Direct packets do not carry a complete history of their route. Messages received before this feature, or without captured metadata, show **Route not saved**.
+
+Route metadata is included in new encrypted backups. Version 0.1.35 and later can restore older backups; backups containing the new route field require 0.1.35 or later.
+
+**Battery display:** in Settings, select **Battery display** and press Enter to switch between **Icon** and **Percentage**. The icon remains the default. An unavailable charge reading shows an unknown indicator rather than an estimated percentage.
 
 [Back to guide contents](#meshcore-zero-user-guide)
 

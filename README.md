@@ -102,6 +102,8 @@ hashtag channels use **#**, private channels use a lock, and DMs use **@**.
 | **Z / C** or **Fn arrows** | Move left / right outside text fields |
 | **Enter** | Open, select, confirm, or send a typed message |
 | **Backspace** on a channel in Chats | Open channel options |
+| **/** in Nodes | Search node names or public keys |
+| **Up**, then **Enter** in a channel | Select a message and open Reply / View route |
 | **S** on a successful repeater status page | Open repeater settings |
 | **Esc** | Go back; from Chats, exit to the launcher |
 
@@ -117,12 +119,12 @@ sleep wakes the screen without activating anything.
 | **Channels and DMs** | One inbox with message previews, unread counts, saved history, and offline color emoji |
 | **Private channels** | Join with a shared Hex or Base64 key; channel keys stay masked on entry |
 | **Channel options** | Mute notifications, set a scope override, clear history, or leave a channel |
-| **Nodes and repeaters** | Discover nodes, start DMs, prioritize saved passwords, request repeater status, and edit supported settings |
+| **Nodes and repeaters** | Search nodes, start DMs, prioritize saved passwords, request repeater status, and edit supported settings |
 | **Map and GPS** | See advertised node positions on an offline radar; share local GPSD or use direct GPS/UART or a manual centre; optionally broadcast fresh fixes |
 | **Regional presets** | Automatically detect either supported CAP; choose community presets including Scotland, Slovakia, Hungary, and experimental Japan |
 | **Identity and backups** | Import/export firmware-compatible identities; create and restore password-encrypted full backups |
 | **Browser client** | Optional conversations, node browsing, signal charts, and an offline map through a browser; off by default |
-| **Everyday convenience** | Message chimes, system DarkTime display sleep, startup update checks, and in-app update progress |
+| **Everyday convenience** | Battery icon or percentage, message chimes, system DarkTime display sleep, startup update checks, and in-app update progress |
 
 ### Find the details
 
@@ -132,6 +134,9 @@ sleep wakes the screen without activating anything.
 - [Browser access and pairing](docs/user-guide.md#browser-client) — Wi-Fi mode uses plain HTTP; use a trusted network or an SSH tunnel
 - [Identity transfer](docs/user-guide.md#identity-import-and-export) · [Encrypted backup and restore](docs/user-guide.md#encrypted-backup-and-restore) · [Your data](docs/user-guide.md#your-data)
 - [Updating and update logs](docs/user-guide.md#updating-and-update-logs)
+
+In channel history, new messages return the view to the bottom. Scroll down to
+the newest message to resume following incoming messages. [Message actions and route details →](docs/user-guide.md#message-actions-and-routes)
 
 A green message dot means a matching radio echo or DM acknowledgement returned.
 A muted grey dot means no confirmation has returned; it does **not** necessarily

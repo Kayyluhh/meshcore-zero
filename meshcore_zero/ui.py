@@ -38,6 +38,9 @@ class UI:
         self.draft = ''
         self.drafts = {}
         self.scroll = 0
+        self.node_query='';self.node_searching=False
+        from .message_actions import MessageActions
+        self.message_actions=MessageActions(self)
         self.toast = ''
         self.toast_until = 0
         self.running = True
@@ -146,6 +149,7 @@ class UI:
         """Visible model revision; idle input polling must not repaint the UI."""
         return (self.store.db.total_changes, self.screen, self.menu, self.selected,
             self.chat['id'] if self.chat else None, self.draft if include_draft else None, self.scroll,
+            self.node_query,self.node_searching,self.message_actions.render_key(),
             self.toast if time.monotonic() < self.toast_until else '',
             self.update_state, self.update_message, len(self.password), self.battery,
             self.update_stage,self.update_done,self.update_total,
@@ -193,18 +197,23 @@ class UI:
         self.draft = self.drafts.get(chat['id'], '')
         self.store.read(chat['id'])
         self.screen, self.menu, self.scroll = 'chat', -1, 0
+        self.message_actions.reset()
 
     def nodes(self):
         import json
         return [json.loads(r[0]) for r in self.store.db.execute('''SELECT n.data FROM nodes n
             ORDER BY EXISTS(SELECT 1 FROM repeater_passwords p WHERE p.public_key=n.key) DESC, n.key''')]
 
+    def visible_nodes(self):
+        query=self.node_query.casefold().strip()
+        return [n for n in self.nodes() if not query or query in n.get('name','').casefold() or query in n['public_key'].casefold()]
+
     def local_name(self):
         if self.backend and self.backend.engine:
             return self.backend.engine.prefs.node_name
         return self.store.get('name','MeshCore Zero')
 
-    def chat_lines(self, history):
+    def chat_lines(self, history, marked=False):
         lines = []
         for msg in history:
             outgoing = msg['status'] != 'received'
@@ -218,7 +227,8 @@ class UI:
             if outgoing:
                 color=GREEN if msg.get('heard_at') or msg['status']=='delivered' else UNCONFIRMED
                 spans.insert(0,('● ',color))
-            lines.extend(self.text.wrap(spans,300,11))
+            wrapped=self.text.wrap(spans,300,11)
+            lines.extend([(msg['id'],line) for line in wrapped] if marked else wrapped)
         return lines
 
     def update_progress(self,stage,done=None,total=None):
@@ -281,6 +291,9 @@ class UI:
         if self.screen=='web':return self.web_ui.state=='port'
         if self.screen=='identity':return self.identity_ui.state in ('input','file')
         if self.screen=='backup':return self.backup_ui.state in ('password','repeat','path')
+        if self.screen=='nodes':return self.node_searching
+        if self.screen in ('message_actions','message_route'):return False
+        if self.screen=='chat' and self.message_actions.selected is not None:return False
         if self.screen=='repeater':return self.repeater_state=='password'
         if self.screen=='repeater_settings':return self.repeater_settings.state=='edit'
         if self.screen=='update':return self.update_state=='password'
@@ -324,6 +337,27 @@ class UI:
                 except ValueError as exc:self.notice(str(exc))
                 self.experimental_entry=None
             return
+        if self.screen in ('message_actions','message_route'):
+            await self.message_actions.key(key)
+            return
+        if self.screen=='nodes':
+            if self.node_searching:
+                if key=='tab':self.node_searching=False;self.switch_tab(3)
+                elif key in ('enter','down'):self.node_searching=False
+                elif key=='escape':self.node_query='';self.node_searching=False;self.selected=0
+                elif key=='backspace':self.node_query=self.node_query[:-1];self.selected=0
+                elif len(key)==1 and key.isprintable() and len(self.node_query)<64:self.node_query+=key;self.selected=0
+                return
+            if key=='/':self.node_searching=True;return
+            if key=='escape' and self.node_query:self.node_query='';self.selected=0;return
+        if self.screen=='chat' and self.chat and self.chat['kind']=='channel' and not self.leave_target:
+            if key in ('up','down'):
+                self.message_actions.move(key);return
+            if self.message_actions.selected is not None:
+                if key=='enter':self.message_actions.open();return
+                if key=='escape':self.message_actions.selected=None;self.scroll=0;return
+                # Other typing returns to the composer; direction aliases stay navigation.
+                if len(key)==1 and key.isprintable():self.message_actions.selected=None;self.scroll=0
         if self.screen=='join':
             await self.join_ui.key(key)
             return
@@ -445,7 +479,7 @@ class UI:
                 self.running = False
             return
         if self.screen in ('inbox', 'nodes', 'settings'):
-            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.nodes()) if self.screen == 'nodes' else 11
+            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.visible_nodes()) if self.screen == 'nodes' else 12
             if key=='backspace' and self.screen=='inbox' and count:
                 chat=self.store.chats()[min(self.selected,count-1)]
                 if chat['kind']=='channel':self.channel_ui.open(chat)
@@ -456,7 +490,7 @@ class UI:
                 if self.screen == 'inbox' and count:
                     self.open_chat(self.store.chats()[min(self.selected,count-1)])
                 elif self.screen == 'nodes' and count:
-                    node = self.nodes()[self.selected]
+                    node = self.visible_nodes()[min(self.selected,count-1)]
                     if node.get('adv_type') == 2:
                         self.repeater=node
                         self.screen='repeater'
@@ -498,6 +532,8 @@ class UI:
                         self.protocol_ui.open()
                     elif self.selected == 10:
                         self.web_ui.open()
+                    elif self.selected == 11:
+                        self.store.set('battery_display','percent' if self.store.get('battery_display','icon')=='icon' else 'icon')
                     elif self.backend and self.backend.engine:
                         try:
                             await self.backend.announce()
@@ -556,6 +592,7 @@ class UI:
         self.draft = ''
         self.drafts[chat['id']] = ''
         self.scroll = 0
+        self.message_actions.reset()
 
     def draw_startup_update(self):
         from . import __version__
@@ -598,6 +635,7 @@ class UI:
         if self.startup_release:
             return self.draw_startup_update()
         if self.experimental_entry is not None:return self.draw_experimental_frequency()
+        if self.screen in ('message_actions','message_route'):return self.message_actions.draw()
         if self.screen=='join':return self.join_ui.draw()
         if self.screen in ('map','map_position','map_details','gps_sharing'):return self.map_ui.draw()
         if self.screen=='backup':return self.backup_ui.draw()
@@ -658,20 +696,20 @@ class UI:
             text(10,109,'Enter saves your name.',MUTED,10)
             hint='Enter save    Esc back'
         elif self.screen == 'nodes':
-            nodes = self.nodes()
+            nodes=self.visible_nodes();self.selected=min(self.selected,max(0,len(nodes)-1))
+            d.rounded_rectangle((6,24,313,46),4,fill=SELECT if self.node_searching else PANEL)
+            text(12,28,(self.node_query+('|' if self.node_searching else '')) or '/ Search name or key',ACCENT if self.node_searching else MUTED,10,width=291)
             if not nodes:
-                text(12,38,'Listening for nodes',size=15,bold=True)
-                text(12,64,'Nearby adverts will appear here.',MUTED,11)
-                text(12,85,'Settings → Announce to introduce yourself.',MUTED,10)
-            for i,node in enumerate(nodes[max(0,self.selected-3):self.selected+4]):
-                absolute = max(0,self.selected-3)+i
-                if i >= 4: break
-                y=23+i*32
-                d.rounded_rectangle((5,y,314,y+30),4,fill=SELECT if absolute==self.selected else PANEL)
+                text(12,65,'No matching nodes' if self.node_query else 'Listening for nodes',size=14,bold=True)
+                text(12,90,'Esc clears search' if self.node_query else 'Nearby adverts will appear here.',MUTED,10)
+            start=max(0,self.selected-2)
+            for i,node in enumerate(nodes[start:start+3]):
+                y=50+i*32;absolute=start+i
+                d.rounded_rectangle((5,y,314,y+30),4,fill=SELECT if absolute==self.selected and not self.node_searching else PANEL)
                 text(12,y+1,node.get('name','Unknown'),bold=True,width=290)
                 kind={1:'Chat',2:'Repeater',3:'Room server'}.get(node.get('adv_type'),'Node')
                 text(12,y+18,kind+' · '+node['public_key'][:12],MUTED,10)
-            hint = '↑↓ select    Enter open    Esc back'
+            hint='Type search   Enter results   Esc clear' if self.node_searching else '/ search   F/X select   Enter open'
         elif self.screen == 'repeater_settings':
             hint=self.repeater_settings.draw(d,text)
         elif self.screen == 'repeater':
@@ -733,7 +771,7 @@ class UI:
             cr = radio_config(self.store)['coding_rate']
             from .web import web_enabled
             from .preset_catalog import selected_profile
-            labels=['Region: '+selected_profile(self.store,self.store.get('region','US'))['title']+'  (restart to apply)', f'Coding rate: 4/{cr}  (restart to apply)', 'Name: '+self.store.get('name','MeshCore Zero'), 'Announce this node', 'Update app', 'Message sound: '+self.store.get('message_sound','on').title(), 'Identity: import / export', 'Backup / restore', 'GPS broadcasting: '+self.store.get('gps_broadcast','off').title(), 'Scope / path hash', 'Web interface: '+('On' if web_enabled(self.store) else 'Off')]
+            labels=['Region: '+selected_profile(self.store,self.store.get('region','US'))['title']+'  (restart to apply)', f'Coding rate: 4/{cr}  (restart to apply)', 'Name: '+self.store.get('name','MeshCore Zero'), 'Announce this node', 'Update app', 'Message sound: '+self.store.get('message_sound','on').title(), 'Identity: import / export', 'Backup / restore', 'GPS broadcasting: '+self.store.get('gps_broadcast','off').title(), 'Scope / path hash', 'Web interface: '+('On' if web_enabled(self.store) else 'Off'), 'Battery display: '+('Percentage' if self.store.get('battery_display','icon')=='percent' else 'Icon')]
             start=max(0,self.selected-4)
             for i in range(start,min(len(labels),start+5)):
                 label=labels[i]
@@ -788,11 +826,15 @@ class UI:
             text(left,23,title,ACCENT,11,True,width=(195 if scope else 300)-(left-9))
             if scope:text(207,24,'Scope: '+scope,MUTED,9,width=106)
             history = self.store.history(self.chat['id'])
-            lines=self.chat_lines(history)
-            self.scroll=min(self.scroll,max(0,len(lines)-7))
-            end=max(0,len(lines)-self.scroll)
-            visible=lines[max(0,end-7):end]
-            for i,line in enumerate(visible):
+            if self.chat['kind']=='channel':
+                marked=self.message_actions.visible(history)
+            else:
+                lines=self.chat_lines(history)
+                self.scroll=min(self.scroll,max(0,len(lines)-7));end=max(0,len(lines)-self.scroll)
+                marked=[(None,line) for line in lines[max(0,end-7):end]]
+            for i,(mid,line) in enumerate(marked):
+                if mid is not None and mid==self.message_actions.selected:
+                    d.rectangle((5,37+i*13,314,49+i*13),fill=SELECT)
                 x=10
                 for value,color in line:
                     if value=='● ' and color in (GREEN,UNCONFIRMED):
@@ -802,7 +844,7 @@ class UI:
                         x=text(x,37+i*13,value,color,11,width=310-x)
             if not history: text(10,58,'Start the conversation.',MUTED,12)
             self.draw_composer(img)
-            hint='Enter send    ↑↓ history    Esc back'
+            hint='F/X select   Enter actions   Esc type' if self.message_actions.selected is not None else 'Enter send    ↑ history    Esc back'
             self.store.read(self.chat['id'])
         d.rectangle((0,154,319,169),fill=BG)
         text(8,157,hint,MUTED,9)
@@ -849,7 +891,7 @@ class UI:
         return img
 
     def active_tab(self):
-        if self.screen in ('inbox','chat','channel_options'): return 0
+        if self.screen in ('inbox','chat','channel_options','message_actions','message_route'): return 0
         if self.screen == 'join': return 1
         if self.screen in ('nodes','repeater','repeater_settings'): return 2
         if self.screen in ('map','map_position','map_details'): return 3
@@ -869,6 +911,11 @@ class UI:
             self.text.draw(img,(left+(58-width)/2,3),title,
                 ACCENT if selected else MUTED,9,selected,width=52)
         # Fuel-gauge capacity only: never infer a charge level from voltage.
+        if self.store.get('battery_display','icon')=='percent':
+            label='--%' if self.battery is None else str(max(0,min(100,self.battery)))+'%'
+            width=self.text.width(label,8)
+            self.text.draw(img,(291+(28-width)/2,5),label,TEXT,8,width=28)
+            return
         d.rounded_rectangle((296,5,315,15),2,outline=MUTED)
         d.rectangle((316,8,317,12),fill=MUTED)
         if self.battery is None:
