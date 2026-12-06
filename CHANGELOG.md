@@ -2,6 +2,8 @@
 
 ## 0.1.37 — 2026-12-06
 
+- Publish v0.1.37 to GitHub and the Cardputer app store (submission #1357); verify the tested package checksum in both live store registries.
+
 - Pass 213 local/ARM64 tests and GitHub CI; install/open through APPLaunch. Verify native LCD transfer activity and independently decode the actual donation framebuffer to the supplied address. Preserve identity, joined conversations and original history; publish the README donation section and funding link.
 
 - Group Settings into Display & sound, Radio & GPS, Identity & backups, Web interface, and Update app, with Donate first. Use stable action IDs so subpages return to their original group/item.
