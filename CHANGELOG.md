@@ -2,6 +2,8 @@
 
 ## 0.1.36 — 2026-12-05
 
+- Publish v0.1.36 to GitHub and the Cardputer app store (submission #1354). Verify both live store registries list the tested package with matching SHA-256; keep the in-app updater release assets aligned.
+
 - Pass 209 local/ARM64 tests and GitHub CI; install/open through APPLaunch. Verify Never stays lit beyond 30s, 30s blanks the physical backlight, and the wake Enter is consumed without cycling the setting. Preserve private app data and verify the system configuration remains unchanged.
 
 - Change Reply to insert only `@Display name: `, preserving existing draft text and omitting the original message body. Keep radio byte-limit validation and explicit Enter-to-send.
