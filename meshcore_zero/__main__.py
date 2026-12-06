@@ -37,7 +37,7 @@ async def run(args):
     ui.screen_idle=screen_idle
     sound=MessageSound(store)
     input_ready=asyncio.Event()
-    backend=Backend(store,ui.notice,sound.received)
+    backend=Backend(store,ui.notice,sound.received,channel_received=ui.channel_received)
     ui.backend=backend
     backend.gps=ui.gps
     loop=asyncio.get_running_loop()

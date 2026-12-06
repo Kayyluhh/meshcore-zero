@@ -75,6 +75,7 @@ def validate(data):
             if any(isinstance(v,str) and len(v)>1024*1024 for v in row.values()):fail()
     settings={r['key']:r['value'] for r in data['settings']}
     if len(settings)!=len(data['settings']) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in settings.items()):fail()
+    if settings.get('wake_current_channel','on') not in ('on','off'):fail()
     if settings.get('auto_dim','30') not in ('30','60','300','0'):fail()
     if settings.get('battery_display','icon') not in ('icon','percent'):fail()
     if settings.get('web_enabled','off') not in ('on','off'):fail()

@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw
 ROOT=(('donate','Donate'),('display','Display & sound'),('radio','Radio & GPS'),
       ('identity_group','Identity & backups'),('web','Web interface'),('update','Update app'))
 GROUPS={
- 'display':(('auto_dim','Auto-dim'),('battery','Battery display'),('sound','Message sound')),
+ 'display':(('auto_dim','Auto-dim'),('wake','Wake on message'),('battery','Battery display'),('sound','Message sound')),
  'radio':(('region','Region'),('coding','Coding rate'),('protocol','Scope / path hash'),('gps','GPS broadcasting'),('announce','Announce this node')),
  'identity_group':(('name','Node name'),('identity','Identity: import / export'),('backup','Backup / restore')),
 }
@@ -23,6 +23,7 @@ class SettingsUI:
             from .screen_idle import auto_dim,dim_label
             return label+': '+dim_label(auto_dim(u.store))
         if key=='battery':return label+': '+('Percentage' if u.store.get('battery_display','icon')=='percent' else 'Icon')
+        if key=='wake':return label+': '+u.store.get('wake_current_channel','on').title()
         if key=='sound':return label+': '+u.store.get('message_sound','on').title()
         if key=='gps':return label+': '+u.store.get('gps_broadcast','off').title()
         if key=='name':return label+': '+u.store.get('name','MeshCore Zero')
@@ -60,6 +61,8 @@ class SettingsUI:
             y=44+(i-start)*21;selected=i==u.selected
             d.rounded_rectangle((6,y,313,y+19),3,fill=SELECT if selected else PANEL)
             u.text.draw(img,(12,y+3),self.label(key,label),ACCENT if selected else TEXT,10,selected,294)
+        if self.group=='display' and items[u.selected][0]=='wake':
+            u.text.draw(img,(12,139),'New messages in the open channel only',MUTED,9,width=294)
         if len(items)>5:
             d.rectangle((316,44,318,147),fill=PANEL)
             height=round(104*5/len(items));top=44+round((104-height)*start/(len(items)-5))

@@ -31,9 +31,10 @@ def configure_mesh_sync(chip):
 
 
 class Backend:
-    def __init__(self, store, notify=lambda text: None, message_received=lambda: None):
+    def __init__(self, store, notify=lambda text: None, message_received=lambda: None, channel_received=None):
         self.store, self.notify = store, notify
         self.message_received = message_received
+        self.channel_received = channel_received
         self.engine = self.radio = None
         self.power = CapPower()
         self.state = 'Starting radio'
@@ -233,6 +234,9 @@ class Backend:
             sender, separator, body = event.text.partition(': ')
             mid = self.store.add(chat, sender if separator else event.sender_name, body if separator else event.text, event.timestamp,
                 token=event.packet_hash, unread=True,route=self._message_routes.pop((event.packet_hash or '').lower(),None))
+            if mid is not None and self.channel_received:
+                try:await self.channel_received(chat)
+                except Exception:log.warning('Message display wake unavailable',exc_info=True)
             if mid is not None and not self.store.is_muted(chat):
                 self.notify('New message · ' + event.channel_name)
                 self.message_received()

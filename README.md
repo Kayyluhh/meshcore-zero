@@ -110,7 +110,9 @@ hashtag channels use **#**, private channels use a lock, and DMs use **@**.
 
 Letters type normally in focused text fields. **Settings → Display & sound → Auto-dim** offers **30s** (default), **60s**, **300s**, or **Never**,
 independent of system DarkTime. The first keypress after display sleep wakes the
-screen without activating anything.
+screen without activating anything. **Wake on message** is on by default: a new
+incoming message in the channel currently open wakes the display and restarts
+the dim timer. Other conversations leave it asleep.
 
 [Full controls and everyday use →](docs/user-guide.md#everyday-use)
 
@@ -133,7 +135,7 @@ screen without activating anything.
 | Menu | Includes |
 | --- | --- |
 | **Donate** | Optional Bitcoin donation QR and full address |
-| **Display & sound** | Auto-dim, battery icon/percentage, message sound |
+| **Display & sound** | Auto-dim, wake on message, battery icon/percentage, message sound |
 | **Radio & GPS** | Region, coding rate, scope/path hashes, GPS broadcasting, announcement |
 | **Identity & backups** | Node name, identity import/export, encrypted backup/restore |
 | **Web interface** | Optional browser access and pairing |

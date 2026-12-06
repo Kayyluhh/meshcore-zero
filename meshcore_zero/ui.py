@@ -112,6 +112,14 @@ class UI:
     def notice(self, text):
         self.toast, self.toast_until = text, time.monotonic() + 4
 
+    async def channel_received(self, channel_id):
+        if (self.running and not self.launch_state and not self.startup_release
+            and not self.leave_target and self.experimental_entry is None
+            and self.store.get('wake_current_channel','on')=='on' and self.screen=='chat'
+            and self.chat and self.chat['kind']=='channel' and self.chat['id']==channel_id
+            and self.screen_idle):
+            await self.screen_idle.activity()
+
     def switch_tab(self, index):
         if self.screen == 'chat':
             self.drafts[self.chat['id']] = self.draft
@@ -562,6 +570,8 @@ class UI:
         elif action == 'update':
             self.screen = 'update'
             self.start_update('check')
+        elif action == 'wake':
+            self.store.set('wake_current_channel','off' if self.store.get('wake_current_channel','on')=='on' else 'on')
         elif action == 'sound':
             self.store.set('message_sound', 'off' if self.store.get('message_sound','on') == 'on' else 'on')
         elif action == 'identity':

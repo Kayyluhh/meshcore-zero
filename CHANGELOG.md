@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.38 — 2026-12-06
+
+- Pass 219 local/ARM64 tests. Verify the installed receive hook against the real backlight using disposable events: the current channel wakes it, while another channel, duplicates and the disabled preference do not. No radio is opened for this check; preserve real identity, conversations and history.
+
+- Add Settings → Display & sound → Wake on message, enabled by default. Newly accepted incoming messages wake the screen only while that channel is open, restore the normal brightness and restart the Auto-dim timer. Preserve the setting in encrypted backups.
+- Keep wake behavior independent of message sound/channel mute, since the channel is actively open; ignore duplicate packets, outgoing echoes, DMs, other channels and hidden channel views. Wake does not type, send, or discard drafts.
+
 ## 0.1.37 — 2026-12-06
 
 - Publish v0.1.37 to GitHub and the Cardputer app store (submission #1357); verify the tested package checksum in both live store registries.
