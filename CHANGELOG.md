@@ -2,6 +2,8 @@
 
 ## 0.1.37 — 2026-12-06
 
+- Pass 213 local/ARM64 tests and GitHub CI; install/open through APPLaunch. Verify native LCD transfer activity and independently decode the actual donation framebuffer to the supplied address. Preserve identity, joined conversations and original history; publish the README donation section and funding link.
+
 - Group Settings into Display & sound, Radio & GPS, Identity & backups, Web interface, and Update app, with Donate first. Use stable action IDs so subpages return to their original group/item.
 - Add an offline Bitcoin donation screen with the full supplied public address and a plain high-contrast QR. Decode and checksum-validate the wallet screenshot destination, independently decode both generated QR assets and the composed app screen, and add public donation information to the README. No wallet screenshot, private keys, balances or payment processing are included.
 
