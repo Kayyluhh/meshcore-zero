@@ -111,7 +111,7 @@ hashtag channels use **#**, private channels use a lock, and DMs use **@**.
 Letters type normally in focused text fields. **Settings → Display & sound → Auto-dim** offers **30s** (default), **60s**, **300s**, or **Never**,
 independent of system DarkTime. The first keypress after display sleep wakes the
 screen without activating anything. **Wake on message** is on by default: a new
-incoming message in the channel currently open wakes the display and restarts
+incoming message in the channel currently open wakes a dimmed display for 10 seconds instead of restarting
 the dim timer. Other conversations leave it asleep.
 
 [Full controls and everyday use →](docs/user-guide.md#everyday-use)

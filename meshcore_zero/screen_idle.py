@@ -23,6 +23,7 @@ class ScreenIdle:
         self.backlight = backlight or Path('/sys/class/backlight/backlight/brightness')
         self.clock = clock
         self.last_activity = clock()
+        self.message_deadline = None
         self.next_refresh = 0
         self.app_timeout = timeout
         self.timeout = 30 if timeout is None else timeout
@@ -56,9 +57,13 @@ class ScreenIdle:
                 self.owned = False
             else:
                 self.sleeping = True
-            if not self.timeout:
+            if self.message_deadline is not None and now >= self.message_deadline:
+                self.backlight.write_text('0')
+                self.sleeping = self.owned = True
+                self.message_deadline = None
+            elif not self.timeout:
                 self.restore()
-            elif not self.sleeping and now-self.last_activity >= self.timeout:
+            elif self.message_deadline is None and not self.sleeping and now-self.last_activity >= self.timeout:
                 self.backlight.write_text('0')
                 self.sleeping = self.owned = True
                 log.info('Display asleep after %ss; radio remains active', self.timeout)
@@ -70,6 +75,7 @@ class ScreenIdle:
         if value not in AUTO_DIM:raise ValueError('Invalid auto-dim interval')
         async with self.lock:
             self.app_timeout=self.timeout=value
+            self.message_deadline=None
             self.last_activity=self.clock()
             await asyncio.to_thread(self.restore)
 
@@ -79,9 +85,22 @@ class ScreenIdle:
                 self.backlight.write_text(str(self.brightness))
             self.sleeping = self.owned = False
 
+    async def message(self):
+        """Briefly wake a sleeping display without extending normal user activity."""
+        async with self.lock:
+            if not self.sleeping and self.message_deadline is None:
+                return
+            try:
+                await asyncio.to_thread(self.backlight.write_text, str(self.brightness))
+                self.sleeping = self.owned = False
+                self.message_deadline = self.clock() + 10
+            except OSError:
+                log.warning('Could not wake display for message', exc_info=True)
+
     async def activity(self):
         async with self.lock:
             self.last_activity = self.clock()
+            self.message_deadline = None
             if not self.sleeping:
                 return False
             try:

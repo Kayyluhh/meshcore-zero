@@ -118,7 +118,7 @@ class UI:
             and self.store.get('wake_current_channel','on')=='on' and self.screen=='chat'
             and self.chat and self.chat['kind']=='channel' and self.chat['id']==channel_id
             and self.screen_idle):
-            await self.screen_idle.activity()
+            await self.screen_idle.message()
 
     def switch_tab(self, index):
         if self.screen == 'chat':

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.39 — 2026-12-06
+
+- Pass 221 local and ARM64 tests, including repeated-message extensions and keypress recovery of the normal timer.
+- Limit message-triggered display wake to 10 seconds, extended by each new message in the open channel. A keypress resumes normal Auto-dim; messages do not shorten an actively used screen’s timeout.
+
 ## 0.1.38 — 2026-12-06
 
 - Pass 219 local/ARM64 tests. Verify the installed receive hook against the real backlight using disposable events: the current channel wakes it, while another channel, duplicates and the disabled preference do not. No radio is opened for this check; preserve real identity, conversations and history.

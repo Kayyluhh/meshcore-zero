@@ -28,10 +28,23 @@ class MessageWakeTests(unittest.IsolatedAsyncioTestCase):
     async def test_default_on_wakes_and_resets_timer_without_changing_draft(self):
         self.assertEqual(self.store.get('wake_current_channel','on'),'on')
         self.ui.draft='keep this draft';self.dim();await self.backend.channel_message(self.event())
-        self.assertEqual(self.light.read_text(),'40');self.assertEqual(self.idle.last_activity,30)
+        self.assertEqual(self.light.read_text(),'40');self.assertEqual(self.idle.message_deadline,40)
         self.assertEqual(self.ui.draft,'keep this draft');self.assertEqual(len(self.store.history('#testing')),1)
-        self.now[0]=59;self.idle.tick();self.assertEqual(self.light.read_text(),'40')
-        self.now[0]=60;self.idle.tick();self.assertEqual(self.light.read_text(),'0')
+        self.now[0]=39;self.idle.tick();self.assertEqual(self.light.read_text(),'40')
+        self.now[0]=40;self.idle.tick();self.assertEqual(self.light.read_text(),'0')
+    async def test_next_message_extends_brief_wake_and_key_resumes_normal_timer(self):
+        self.dim();await self.backend.channel_message(self.event())
+        self.now[0]=38;await self.backend.channel_message(self.event(key='two'))
+        self.now[0]=40;self.idle.tick();self.assertEqual(self.light.read_text(),'40')
+        self.now[0]=48;self.idle.tick();self.assertEqual(self.light.read_text(),'0')
+        await self.backend.channel_message(self.event(key='three'))
+        self.now[0]=50;self.assertFalse(await self.idle.activity())
+        self.now[0]=60;self.idle.tick();self.assertEqual(self.light.read_text(),'40')
+        self.now[0]=80;self.idle.tick();self.assertEqual(self.light.read_text(),'0')
+    async def test_message_does_not_shorten_active_user_timeout(self):
+        self.now[0]=5;await self.backend.channel_message(self.event())
+        self.now[0]=15;self.idle.tick();self.assertEqual(self.light.read_text(),'40')
+        self.assertIsNone(self.idle.message_deadline)
     async def test_duplicates_do_not_wake_twice(self):
         self.dim();await self.backend.channel_message(self.event());self.dim(60)
         await self.backend.channel_message(self.event());self.assertEqual(self.light.read_text(),'0')
