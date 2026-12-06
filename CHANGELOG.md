@@ -2,6 +2,8 @@
 
 ## 0.1.39 — 2026-12-06
 
+- Publish to GitHub and the Cardputer app store (submission #1370); verify both live registries list v0.1.39 with the tested package checksum.
+
 - Pass 221 local and ARM64 tests, including repeated-message extensions and keypress recovery of the normal timer.
 - Limit message-triggered display wake to 10 seconds, extended by each new message in the open channel. A keypress resumes normal Auto-dim; messages do not shorten an actively used screen’s timeout.
 
