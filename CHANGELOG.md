@@ -2,6 +2,8 @@
 
 ## 0.1.39 — 2026-12-06
 
+- Clarify the README setting path, default-on behavior, 10-second message wake window, extension on each new message and return to normal Auto-dim on keypress.
+
 - Publish to GitHub and the Cardputer app store (submission #1370); verify both live registries list v0.1.39 with the tested package checksum.
 
 - Pass 221 local and ARM64 tests, including repeated-message extensions and keypress recovery of the normal timer.
