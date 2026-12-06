@@ -103,7 +103,7 @@ class ActionsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(self.store.history('#testing')[-1]['route'])['hops'],['eeff'])
 
     async def test_battery_toggle_persists_and_backup_routes_accepts_old_backups(self):
-        self.ui.screen='settings';self.ui.selected=11;self.ui.battery=100
+        self.ui.settings_ui.focus('battery');self.ui.battery=100
         await self.ui.key('enter');self.assertEqual(self.store.get('battery_display'),'percent');self.ui.render()
         route=json.dumps({'kind':'flood','size':3,'hops':['aabbcc'],'rssi':-90,'snr':4})
         self.store.add('#testing','Ari','Hello',route=route)

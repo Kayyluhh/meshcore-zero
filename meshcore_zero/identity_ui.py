@@ -25,7 +25,7 @@ class IdentityUI:
     async def key(self,key):
         if self.state=='applying':return
         if key=='escape':
-            if self.state=='menu':self.ui.screen='settings';self.ui.selected=6
+            if self.state=='menu':self.ui.settings_ui.focus('identity')
             else:self.state='menu'
             self.clear();return
         if self.state in ('confirm','export_confirm'):

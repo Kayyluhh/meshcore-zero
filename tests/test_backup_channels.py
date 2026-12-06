@@ -117,7 +117,7 @@ class MenuTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(engine.get_default_flood_scope()[0],'sco')
 
     async def test_backup_ui_masks_password_confirm_defaults_cancel_and_queues_no_real_restore(self):
-        self.ui.screen='settings';self.ui.selected=7;await self.ui.key('enter')
+        self.ui.settings_ui.focus('backup');await self.ui.key('enter')
         self.ui.backup_ui.selected=1;await self.ui.key('enter')
         self.ui.backup_ui.selected=len(self.ui.backup_ui.files);await self.ui.key('enter')
         self.assertTrue(self.ui.backup_ui.input.endswith('/'));await self.ui.key('escape')

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.37 — 2026-12-06
+
+- Group Settings into Display & sound, Radio & GPS, Identity & backups, Web interface, and Update app, with Donate first. Use stable action IDs so subpages return to their original group/item.
+- Add an offline Bitcoin donation screen with the full supplied public address and a plain high-contrast QR. Decode and checksum-validate the wallet screenshot destination, independently decode both generated QR assets and the composed app screen, and add public donation information to the README. No wallet screenshot, private keys, balances or payment processing are included.
+
 ## 0.1.36 — 2026-12-05
 
 - Publish v0.1.36 to GitHub and the Cardputer app store (submission #1354). Verify both live store registries list the tested package with matching SHA-256; keep the in-app updater release assets aligned.

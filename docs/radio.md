@@ -1,6 +1,6 @@
 # Radio profiles and CAP compatibility
 
-Select **Settings → Region**, choose a profile with Up/Down, then press Enter.
+Select **Settings → Radio & GPS → Region**, choose a profile with Up/Down, then press Enter.
 Restart MeshCore to apply it. Selecting or cancelling a profile never transmits.
 Existing US/EU profiles and per-profile coding-rate overrides are preserved.
 
@@ -150,7 +150,7 @@ The **Slovakia (SK)** profile follows the community’s
 869.618 MHz, BW62.5, SF7, CR4/5, and 2-byte path hashes. Checked 2026-11-19.
 The profile uses this app’s conservative 14 dBm European power default and
 a 10% rolling-hour airtime budget. The community frequency page does not specify TX power.
-Select it in Settings → Region and restart to apply. Existing identities,
+Select it in Settings → Radio & GPS → Region and restart to apply. Existing identities,
 channels, radio profiles and per-region coding-rate overrides are preserved.
 This configures the radio and path width; it does not join community channels
 or change their flood scopes. Slovakia over-the-air testing remains pending.
@@ -174,7 +174,7 @@ Power defaults remain unchanged. Japan’s existing physical guards are retained
 
 ## Manual region scope and path size
 
-Settings → Scope / path hash overrides the selected profile’s default flood
+Settings → Radio & GPS → Scope / path hash overrides the selected profile’s default flood
 scope and outgoing path hash size (1, 2 or 3 bytes). Values are stored per
 profile and applied before the startup advert on the next launch. Empty scope
 is an explicit unscoped override, including on the Scotland preset; Reset to

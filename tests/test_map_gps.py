@@ -104,7 +104,7 @@ class MapTests(unittest.IsolatedAsyncioTestCase):
         u=self.ui;backend=Backend(self.store);backend.engine=CompanionRadio(None,LocalIdentity(SEED));backend.gps=u.gps;u.backend=backend
         u.gps.parser.feed(sentence('GNGGA,123519,4807.038,N,01131.000,E,1,08,0.9,0,M,0,M,,'))
         backend.update_location_policy();self.assertEqual(backend.engine.prefs.advert_loc_policy,0)
-        u.screen='settings';u.selected=8;await u.key('enter');self.assertEqual(u.screen,'gps_sharing');self.assertEqual(u.map_ui.share_choice,1)
+        u.settings_ui.focus('gps');await u.key('enter');self.assertEqual(u.screen,'gps_sharing');self.assertEqual(u.map_ui.share_choice,1)
         u.render();await u.key('enter');self.assertEqual(self.store.get('gps_broadcast','off'),'off')
         await u.key('enter');await u.key('tab');await u.key('enter');self.assertEqual(self.store.get('gps_broadcast'),'on')
         self.assertEqual(backend.engine.prefs.advert_loc_policy,1)

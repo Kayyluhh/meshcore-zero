@@ -12,8 +12,7 @@ class WebUITests(unittest.IsolatedAsyncioTestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.store = Store(self.tmp.name)
         self.ui = UI(self.store)
-        self.ui.screen, self.ui.selected = 'settings', 9
-        await self.ui.key('down')
+        self.ui.settings_ui.focus('web')
         await self.ui.key('enter')
 
     async def asyncTearDown(self):
@@ -42,7 +41,7 @@ class WebUITests(unittest.IsolatedAsyncioTestCase):
         await self.ui.key('enter')
         self.assertIsNone(self.ui.web.server)
         await self.ui.key('escape')
-        self.assertEqual((self.ui.screen, self.ui.selected), ('settings', 10))
+        self.assertEqual((self.ui.screen, self.ui.selected), ('settings', 4))
         self.ui.render()
 
     async def test_invalid_port_is_kept_for_editing(self):

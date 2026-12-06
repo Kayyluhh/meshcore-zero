@@ -27,7 +27,7 @@ class BackupUI:
     async def key(self,key):
         if self.state=='busy':return
         if key=='escape':
-            if self.state=='menu':self.ui.screen='settings';self.ui.selected=7
+            if self.state=='menu':self.ui.settings_ui.focus('backup')
             else:self.state='menu';self.selected=0
             self.clear();return
         if self.state=='confirm':

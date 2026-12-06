@@ -62,7 +62,7 @@ class StoreTests(unittest.TestCase):
     def test_settings_cycles_coding_rate_without_changing_region(self):
         async def scenario():
             ui=UI(self.store)
-            ui.screen='settings'; ui.selected=1
+            ui.settings_ui.focus('coding')
             for expected in (6,7,8,5):
                 await ui.key('enter')
                 self.assertEqual(radio_config(self.store)['coding_rate'],expected)

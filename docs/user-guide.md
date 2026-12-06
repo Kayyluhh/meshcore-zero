@@ -19,6 +19,8 @@ Detailed controls, setup, and recovery instructions. This guide follows the curr
 
 ## Everyday use
 
+Settings opens with **Donate**, followed by **Display & sound**, **Radio & GPS**, **Identity & backups**, **Web interface**, and **Update app**. Enter opens a group or action; Esc returns to the parent group. Donate shows an offline Bitcoin QR and full public address; it does not initiate a payment. [Donation information](../README.md#support-the-project).
+
 - **Tab** cycles through Chats, Join, Nodes, Map, and Settings and immediately displays each page. **Enter** acts on the visible page.
 - **Up/Down** selects a conversation or scrolls chat history. Use the keyboard's
   Fn arrow combinations where necessary.
@@ -29,7 +31,7 @@ Detailed controls, setup, and recovery instructions. This guide follows the curr
   always keeps letter entry. On Join, focus the name/key field before typing
   (Enter or Down from Type); the Type selector and Join button use navigation.
 - Type in a conversation and press **Enter** to send.
-- **Escape** returns to Chats; Escape again exits to the launcher.
+- **Escape** goes back through menus; from Chats, it exits to the launcher.
 - **Join** lets you choose **Hashtag**, **Private**, or **Public**. Use **Left/Right**
   on Type and **Up/Down** between fields. Hashtag is selected every time Join
   opens, with any hashtag-name draft preserved. Hashtag names start with `#`; an extra
@@ -40,10 +42,10 @@ Detailed controls, setup, and recovery instructions. This guide follows the curr
   a direct message. Repeaters and room servers remain visible in the list.
 - Select a **Repeater** and press **Enter**, then confirm **Request Status** and enter its password. The password is masked. After entry, choose whether to save it (**No** is selected by default). A successful status request saves it encrypted on this device if you choose **Yes**; future requests reuse it for that repeater. Press **Backspace** on the repeater confirmation or status screen to forget it. Status shows battery voltage and an approximate single-cell Li-ion percentage, uptime, noise floor, last SNR and the repeater's UTC clock. Unsupported clock queries show **Unavailable**; other battery types may not have a meaningful percentage.
 - Nodes with saved passwords appear first in **Nodes**. After a successful status request, press **S** for repeater settings: name, owner info, flood advert interval (hours), and path hash size (bytes). Select a setting to read its current value, edit it, then explicitly choose **Apply**. Requires administrator access; guest passwords may allow status but cannot change settings. Unsupported firmware commands and unanswered requests show an error; after a timeout, read the setting again before retrying because the change may already have reached the repeater. Path hash editing requires firmware 1.14 or newer. Name changes appear in node lists after the next advert.
-- After startup checks and any update decision, MeshCore sends one flood advert to introduce your node. You can also use **Settings → Announce this node**.
+- After startup checks and any update decision, MeshCore sends one flood advert to introduce your node. You can also use **Settings → Radio & GPS → Announce this node**.
 - **Settings** controls region, coding rate, node name, announcements, message sound, identity import/export, encrypted backup/restore, GPS broadcasting, and app updates.
-- **Settings → Auto-dim** cycles through **30s**, **60s**, **300s**, and **Never**; the default is **30s**. Changes apply immediately, reset the idle timer, and persist across restarts and encrypted backup/restore. This controls MeshCore only and leaves system **DarkTime** unchanged. The first keypress wakes the screen without activating anything. Messages continue arriving while the screen is dark.
-- New channel messages and DMs play a short chime at the system volume. System mute silences it; **Settings → Message sound** switches it off for MeshCore. Receiving a message does not wake the screen.
+- **Settings → Display & sound → Auto-dim** cycles through **30s**, **60s**, **300s**, and **Never**; the default is **30s**. Changes apply immediately, reset the idle timer, and persist across restarts and encrypted backup/restore. This controls MeshCore only and leaves system **DarkTime** unchanged. The first keypress wakes the screen without activating anything. Messages continue arriving while the screen is dark.
+- New channel messages and DMs play a short chime at the system volume. System mute silences it; **Settings → Display & sound → Message sound** switches it off for MeshCore. Receiving a message does not wake the screen.
 
 The inbox combines channels and direct messages, with message previews and
 unread counts. A **globe** marks Public, **#** marks hashtag channels, a **lock** marks private
@@ -139,7 +141,7 @@ alone. GPS reception may require a clear view of the sky. If the port is busy or
 no fix is available, use a manual fallback. Live GPS coordinates stay in memory;
 only a position you enter manually is saved in the app database.
 
-**Settings → GPS broadcasting** is **Off** by default. Enabling it asks for
+**Settings → Radio & GPS → GPS broadcasting** is **Off** by default. Enabling it asks for
 confirmation before sharing your precise GPS position. When enabled, fresh fixes
 are included in startup/manual adverts, and a location advert is sent after a
 fresh fix becomes available and at most every 15 minutes thereafter, subject to
@@ -158,7 +160,7 @@ Both the current **Cap LoRa-1262** and the legacy **Cap LoRa868** are detected
 automatically. Settings shows the detected model. The legacy CAP does not need
 the newer board’s antenna-switch expander.
 
-**Settings → Region** includes the full MeshCore community preset catalog,
+**Settings → Radio & GPS → Region** includes the full MeshCore community preset catalog,
 including **Hungary**, Brazil, Costa Rica, Australian variants, Netherlands
 (Limburg), New Zealand (Gisborne), USA (Southern California), and legacy presets.
 Hungary uses **869.618 MHz / SF7 / BW62.5 / CR4/5 / 2-byte paths**.
@@ -192,7 +194,7 @@ published range. Operation, sensitivity and output quality at these frequencies
 have not been verified, so reduced efficiency or reliable operation cannot be
 promised. Match your local mesh, hardware and radio rules.
 
-**Settings → Scope / path hash** lets you override the selected preset’s region
+**Settings → Radio & GPS → Scope / path hash** lets you override the selected preset’s region
 scope and choose **1, 2 or 3 bytes** for outgoing path hashes. Enter the scope
 name used by your local mesh (for example `sco` or `eng-ne`); a leading `#` is
 optional. Leave the field blank for unscoped floods. Overrides are saved per
@@ -278,7 +280,7 @@ Restoring a backup turns the web interface off and removes every pairing.
 
 ## Identity import and export
 
-Open **Settings → Identity: import / export** to move an identity between MeshCore
+Open **Settings → Identity & backups → Identity: import / export** to move an identity between MeshCore
 firmware and this app. This uses the firmware's **64-byte expanded private key
 (128 hexadecimal characters)**. Existing app identities are converted on export
 without changing their public key. A 64-character public key or seed is not a
@@ -303,7 +305,7 @@ active devices with the same identity at once.
 
 ## Encrypted backup and restore
 
-Open **Settings → Backup / restore**. **Create encrypted backup** asks for a
+Open **Settings → Identity & backups → Backup / restore**. **Create encrypted backup** asks for a
 password twice (8–128 characters) and writes a private `.mczb` file under
 `~/.local/share/meshcore-zero/backups/`. It includes your identity, previous
 identity backup, settings, channels and scopes/mute choices, DMs, all saved

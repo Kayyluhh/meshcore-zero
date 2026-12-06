@@ -44,7 +44,7 @@ class WebUI:
             if key in ('escape','backspace'):u.web.auth.cancel();self.state='menu'
             elif key=='tab':u.web.auth.cancel();self.state='menu';u.switch_tab(0)
             return
-        if key in ('escape','backspace'):u.screen='settings';u.selected=10;return
+        if key in ('escape','backspace'):u.settings_ui.focus('web');return
         if key=='tab':u.switch_tab(0);return
         if key in ('up','down'):self.selected=max(0,min(4,self.selected+(1 if key=='down' else -1)))
         elif self.selected==0 and key in ('enter','left','right'):

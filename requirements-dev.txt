@@ -1,0 +1,4 @@
+-r requirements.txt
+# QR authoring and independent decoding; not bundled in the app.
+qrcode==8.2
+zxing-cpp==3.2.1

@@ -21,7 +21,7 @@ class ProtocolUI:
                 except ValueError as exc:u.notice(str(exc))
             elif len(key)==1 and key.isprintable() and len(self.input)<31:self.input+=key
             return
-        if key in ('escape','backspace'):u.screen='settings';u.selected=9;return
+        if key in ('escape','backspace'):u.settings_ui.focus('protocol');return
         if key=='tab':u.switch_tab(0);return
         if key in ('up','down'):self.selected=max(0,min(2,self.selected+(1 if key=='down' else -1)))
         elif self.selected==1 and key in ('enter','left','right'):

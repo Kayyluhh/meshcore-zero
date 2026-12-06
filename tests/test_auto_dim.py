@@ -29,7 +29,7 @@ class AutoDimTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(auto_dim(store),30)
             light=Path(d)/'light';light.write_text('40');now=[0]
             screen=ScreenIdle(Path(d)/'config',light,lambda:now[0],timeout=auto_dim(store));ui.screen_idle=screen
-            ui.screen='settings';ui.selected=12
+            ui.settings_ui.focus('auto_dim')
             for expected in (60,300,0,30):
                 now[0]+=100;await ui.key('enter');screen.tick()
                 self.assertEqual(screen.timeout,expected);self.assertEqual(auto_dim(store),expected)

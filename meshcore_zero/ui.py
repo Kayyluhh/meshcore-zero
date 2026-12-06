@@ -45,6 +45,8 @@ class UI:
         self.toast_until = 0
         self.running = True
         self.screen_idle=None
+        from .settings_ui import SettingsUI
+        self.settings_ui=SettingsUI(self)
         self.tasks = set()
         self.fonts = {}
         self.text = Text(self.font)
@@ -120,6 +122,7 @@ class UI:
         self.menu, self.selected = -1, 0
         self.draft = self.join_draft if index == 1 else ''
         if index==1:self.join_ui.type=0;self.join_ui.field=0
+        if index==4:self.settings_ui.reset()
 
     async def repeater_work(self, public_key, password, save_password=None):
         from .repeater import request_status
@@ -150,7 +153,7 @@ class UI:
         """Visible model revision; idle input polling must not repaint the UI."""
         return (self.store.db.total_changes, self.screen, self.menu, self.selected,
             self.chat['id'] if self.chat else None, self.draft if include_draft else None, self.scroll,
-            self.node_query,self.node_searching,self.message_actions.render_key(),
+            self.node_query,self.node_searching,self.message_actions.render_key(),self.settings_ui.render_key(),
             self.toast if time.monotonic() < self.toast_until else '',
             self.update_state, self.update_message, len(self.password), self.battery,
             self.update_stage,self.update_done,self.update_total,
@@ -174,7 +177,7 @@ class UI:
         from .preset_catalog import select_profile
         select_profile(self.store,entry,allow_experimental=experimental)
         self.notice('JP experimental · see README' if entry['id']=='JP' else 'Region saved · restart app to apply')
-        self.screen,self.selected='settings',0
+        self.settings_ui.focus('region')
         self.region_catalog=None
 
     def font(self, size=12, bold=False):
@@ -292,6 +295,7 @@ class UI:
         if self.screen=='web':return self.web_ui.state=='port'
         if self.screen=='identity':return self.identity_ui.state in ('input','file')
         if self.screen=='backup':return self.backup_ui.state in ('password','repeat','path')
+        if self.screen=='donate':return False
         if self.screen=='nodes':return self.node_searching
         if self.screen in ('message_actions','message_route'):return False
         if self.screen=='chat' and self.message_actions.selected is not None:return False
@@ -338,6 +342,14 @@ class UI:
                 except ValueError as exc:self.notice(str(exc))
                 self.experimental_entry=None
             return
+        if self.screen=='settings':
+            await self.settings_ui.key(key);return
+        if self.screen=='donate':
+            if key=='escape':self.settings_ui.focus('donate')
+            elif key=='tab':self.switch_tab(0)
+            return
+        if self.screen=='name' and key=='escape':
+            self.draft='';self.settings_ui.focus('name');return
         if self.screen in ('message_actions','message_route'):
             await self.message_actions.key(key)
             return
@@ -437,7 +449,7 @@ class UI:
             if key in ('escape','tab'):
                 self.password = ''
                 self.updater.cleanup()
-                self.screen, self.selected = 'settings', 4
+                self.settings_ui.focus('update')
             elif key == 'enter':
                 self.start_update('download' if self.update_state=='available' else 'install' if self.update_state=='password' else 'check')
             elif self.update_state == 'password':
@@ -459,7 +471,7 @@ class UI:
                     try:self.save_region(entry)
                     except ValueError as exc:self.notice(str(exc));return
                 else:
-                    self.screen,self.selected='settings',0
+                    self.settings_ui.focus('region')
                     self.region_catalog=None
             elif key=='tab':
                 self.region_catalog=None;self.switch_tab(0)
@@ -479,8 +491,8 @@ class UI:
             else:
                 self.running = False
             return
-        if self.screen in ('inbox', 'nodes', 'settings'):
-            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.visible_nodes()) if self.screen == 'nodes' else 13
+        if self.screen in ('inbox', 'nodes'):
+            count = len(self.store.chats()) if self.screen == 'inbox' else len(self.visible_nodes())
             if key=='backspace' and self.screen=='inbox' and count:
                 chat=self.store.chats()[min(self.selected,count-1)]
                 if chat['kind']=='channel':self.channel_ui.open(chat)
@@ -505,46 +517,6 @@ class UI:
                         return
                     cid = self.store.dm(node['public_key'], node['name'])
                     self.open_chat(next(c for c in self.store.chats() if c['id'] == cid))
-                elif self.screen == 'settings':
-                    if self.selected == 0:
-                        self.screen='regions'
-                        self.region_catalog=None
-                        keys=list(self.region_choices());current=self.store.get('region','US')
-                        self.selected=keys.index(current) if current in keys else 0
-                    elif self.selected == 1:
-                        region = self.store.get('region', 'US')
-                        coding_rate = radio_config(self.store, region)['coding_rate']
-                        self.store.set('coding_rate_' + region, 5 if coding_rate == 8 else coding_rate + 1)
-                        self.notice('Coding rate saved · restart to apply')
-                    elif self.selected == 2:
-                        self.screen, self.draft = 'name', self.store.get('name', 'MeshCore Zero')
-                    elif self.selected == 4:
-                        self.screen = 'update'
-                        self.start_update('check')
-                    elif self.selected == 5:
-                        self.store.set('message_sound', 'off' if self.store.get('message_sound','on') == 'on' else 'on')
-                    elif self.selected == 6:
-                        self.identity_ui.open()
-                    elif self.selected == 7:
-                        self.backup_ui.open()
-                    elif self.selected == 8:
-                        self.map_ui.open_sharing()
-                    elif self.selected == 9:
-                        self.protocol_ui.open()
-                    elif self.selected == 10:
-                        self.web_ui.open()
-                    elif self.selected == 11:
-                        self.store.set('battery_display','percent' if self.store.get('battery_display','icon')=='icon' else 'icon')
-                    elif self.selected == 12:
-                        from .screen_idle import AUTO_DIM,auto_dim
-                        value=AUTO_DIM[(AUTO_DIM.index(auto_dim(self.store))+1)%len(AUTO_DIM)]
-                        self.store.set('auto_dim',value)
-                        if self.screen_idle:await self.screen_idle.set_timeout(value)
-                    elif self.backend and self.backend.engine:
-                        try:
-                            await self.backend.announce()
-                        except Exception as exc:
-                            self.notice(str(exc))
             return
         if self.screen == 'chat' and key in ('up','down'):
             self.scroll = max(0, self.scroll + (1 if key == 'up' else -1))
@@ -559,7 +531,7 @@ class UI:
                     self.store.set('name', self.draft.strip())
                     if self.backend and self.backend.engine:
                         self.backend.engine.set_advert_name(self.draft.strip())
-                    self.screen, self.draft = 'settings', ''
+                    self.draft='';self.settings_ui.focus('name')
                 elif self.screen == 'chat':
                     if not self.backend:
                         raise ValueError('Preview mode · no radio')
@@ -573,6 +545,47 @@ class UI:
             limit = 150 if self.screen == 'chat' else 31
             if len((self.draft + key).encode()) <= limit:
                 self.draft += key
+
+    async def activate_setting(self, action):
+        if action == 'region':
+            self.screen='regions'
+            self.region_catalog=None
+            keys=list(self.region_choices());current=self.store.get('region','US')
+            self.selected=keys.index(current) if current in keys else 0
+        elif action == 'coding':
+            region = self.store.get('region', 'US')
+            coding_rate = radio_config(self.store, region)['coding_rate']
+            self.store.set('coding_rate_' + region, 5 if coding_rate == 8 else coding_rate + 1)
+            self.notice('Coding rate saved · restart to apply')
+        elif action == 'name':
+            self.screen, self.draft = 'name', self.store.get('name', 'MeshCore Zero')
+        elif action == 'update':
+            self.screen = 'update'
+            self.start_update('check')
+        elif action == 'sound':
+            self.store.set('message_sound', 'off' if self.store.get('message_sound','on') == 'on' else 'on')
+        elif action == 'identity':
+            self.identity_ui.open()
+        elif action == 'backup':
+            self.backup_ui.open()
+        elif action == 'gps':
+            self.map_ui.open_sharing()
+        elif action == 'protocol':
+            self.protocol_ui.open()
+        elif action == 'web':
+            self.web_ui.open()
+        elif action == 'battery':
+            self.store.set('battery_display','percent' if self.store.get('battery_display','icon')=='icon' else 'icon')
+        elif action == 'auto_dim':
+            from .screen_idle import AUTO_DIM,auto_dim
+            value=AUTO_DIM[(AUTO_DIM.index(auto_dim(self.store))+1)%len(AUTO_DIM)]
+            self.store.set('auto_dim',value)
+            if self.screen_idle:await self.screen_idle.set_timeout(value)
+        elif action == 'announce' and self.backend and self.backend.engine:
+            try:
+                await self.backend.announce()
+            except Exception as exc:
+                self.notice(str(exc))
 
     async def send(self):
         import asyncio
@@ -641,6 +654,10 @@ class UI:
         if self.startup_release:
             return self.draw_startup_update()
         if self.experimental_entry is not None:return self.draw_experimental_frequency()
+        if self.screen=='settings':return self.settings_ui.draw()
+        if self.screen=='donate':
+            from .donations import draw
+            return draw(self)
         if self.screen in ('message_actions','message_route'):return self.message_actions.draw()
         if self.screen=='join':return self.join_ui.draw()
         if self.screen in ('map','map_position','map_details','gps_sharing'):return self.map_ui.draw()
@@ -773,21 +790,6 @@ class UI:
                 if experimental(entry):detail+=' · experimental'
                 text(12,y+18,detail,MUTED,9,width=292)
             hint='↑↓ select   Enter save   R refresh   Esc back'
-        elif self.screen == 'settings':
-            cr = radio_config(self.store)['coding_rate']
-            from .web import web_enabled
-            from .preset_catalog import selected_profile
-            from .screen_idle import auto_dim,dim_label
-            labels=['Region: '+selected_profile(self.store,self.store.get('region','US'))['title']+'  (restart to apply)', f'Coding rate: 4/{cr}  (restart to apply)', 'Name: '+self.store.get('name','MeshCore Zero'), 'Announce this node', 'Update app', 'Message sound: '+self.store.get('message_sound','on').title(), 'Identity: import / export', 'Backup / restore', 'GPS broadcasting: '+self.store.get('gps_broadcast','off').title(), 'Scope / path hash', 'Web interface: '+('On' if web_enabled(self.store) else 'Off'), 'Battery display: '+('Percentage' if self.store.get('battery_display','icon')=='percent' else 'Icon'), 'Auto-dim: '+dim_label(auto_dim(self.store))]
-            start=max(0,self.selected-4)
-            for i in range(start,min(len(labels),start+5)):
-                label=labels[i]
-                y=23+(i-start)*22
-                d.rounded_rectangle((5,y,314,y+20),4, fill=SELECT if i==self.selected else PANEL)
-                text(12,y+3,label,size=11,width=290)
-            status = (self.backend.error or self.backend.state) if self.backend else 'Preview · no radio'
-            text(10,139,status,MUTED,9,width=300)
-            hint='↑↓ select    Enter change    Esc back'
         elif self.screen == 'update':
             from . import __version__
             text(10,29,'App update',size=14,bold=True)

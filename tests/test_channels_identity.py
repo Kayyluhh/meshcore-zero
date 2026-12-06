@@ -65,7 +65,7 @@ class ChannelTests(unittest.IsolatedAsyncioTestCase):
     async def test_identity_import_preview_cancel_apply_restore_and_history_survive(self):
         self.store.set('identity',SEED.hex());self.store.join('#testing')
         self.store.add('#testing','Test','history');self.ui.repeater_passwords.save('ab'*32,'fixture')
-        self.ui.screen='settings';self.ui.selected=6;await self.ui.key('enter')
+        self.ui.settings_ui.focus('identity');await self.ui.key('enter')
         self.assertEqual(self.ui.screen,'identity');await self.ui.key('enter')
         text=keys.firmware_key(OTHER).hex()
         for char in text:await self.ui.key(char)
@@ -144,7 +144,7 @@ class IdentityUiTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.store=Store(self.tmp.name);self.addCleanup(self.store.db.close)
-        self.store.set('identity',SEED.hex());self.ui=UI(self.store);self.ui.screen='settings';self.ui.selected=6
+        self.store.set('identity',SEED.hex());self.ui=UI(self.store);self.ui.settings_ui.focus('identity')
 
     async def test_import_cancel_then_confirm_preserves_history_and_requests_restart(self):
         self.store.join('#testing');self.store.add('#testing','Test','keep')

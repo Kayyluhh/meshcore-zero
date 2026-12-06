@@ -75,7 +75,7 @@ class SoundTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(process.returncode,-9);create.assert_awaited_once()
 
     async def test_sound_setting_is_reachable_and_persists(self):
-        ui=UI(self.store);ui.screen='settings';ui.selected=4
-        await ui.key('down');await ui.key('enter')
+        ui=UI(self.store);ui.settings_ui.focus('sound')
+        await ui.key('enter')
         self.assertEqual(self.store.get('message_sound'),'off')
         self.assertEqual(ui.render().size,(320,170))

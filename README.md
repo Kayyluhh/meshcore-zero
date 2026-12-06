@@ -12,7 +12,8 @@
   <a href="https://cardputer.cc/#/apps/MCZR">Get the app · MCZR</a> ·
   <a href="https://github.com/unagisan69/meshcore-zero/releases">Releases</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
-  <a href="https://github.com/unagisan69/meshcore-zero/issues">Get help</a>
+  <a href="https://github.com/unagisan69/meshcore-zero/issues">Get help</a> ·
+  <a href="#support-the-project">Donate</a>
 </p>
 
 MeshCore turns an M5Stack Cardputer Zero and SX1262 LoRa CAP into a standalone
@@ -21,7 +22,7 @@ or internet connection.
 
 **Jump to:** [Screenshots](#screenshots) · [Install](#install) ·
 [Getting started](#getting-started) · [Controls](#controls) ·
-[Features](#features) · [Help](#help)
+[Features](#features) · [Help](#help) · [Donate](#support-the-project)
 
 > **Early access:** US operation has been tested. Regional presets are included,
 > but field testing outside the US is still pending. This README follows `main`;
@@ -82,9 +83,9 @@ hasn’t appeared. Updates preserve your identity, channels, and message history
 
 ## Getting started
 
-1. **Match your local mesh.** Choose **Settings → Region**, then restart to apply.
+1. **Match your local mesh.** Choose **Settings → Radio & GPS → Region**, then restart to apply.
    Your radio settings must match the nodes you want to reach.
-2. **Set your name** in Settings.
+2. **Set your name** in **Settings → Identity & backups → Node name**.
 3. **Join a conversation.** Open **Join** for a hashtag channel, a private channel
    with a shared key, or Public. Hashtag is the default type.
 4. **Start chatting.** Select a conversation, type your message, and press
@@ -107,7 +108,7 @@ hashtag channels use **#**, private channels use a lock, and DMs use **@**.
 | **S** on a successful repeater status page | Open repeater settings |
 | **Esc** | Go back; from Chats, exit to the launcher |
 
-Letters type normally in focused text fields. **Settings → Auto-dim** offers **30s** (default), **60s**, **300s**, or **Never**,
+Letters type normally in focused text fields. **Settings → Display & sound → Auto-dim** offers **30s** (default), **60s**, **300s**, or **Never**,
 independent of system DarkTime. The first keypress after display sleep wakes the
 screen without activating anything.
 
@@ -127,6 +128,17 @@ screen without activating anything.
 | **Browser client** | Optional conversations, node browsing, signal charts, and an offline map through a browser; off by default |
 | **Everyday convenience** | Battery icon or percentage, message chimes, adjustable auto-dim, startup update checks, and in-app update progress |
 
+### Settings at a glance
+
+| Menu | Includes |
+| --- | --- |
+| **Donate** | Optional Bitcoin donation QR and full address |
+| **Display & sound** | Auto-dim, battery icon/percentage, message sound |
+| **Radio & GPS** | Region, coding rate, scope/path hashes, GPS broadcasting, announcement |
+| **Identity & backups** | Node name, identity import/export, encrypted backup/restore |
+| **Web interface** | Optional browser access and pairing |
+| **Update app** | Check, download and install a GitHub release |
+
 ### Find the details
 
 - [Private channels](docs/user-guide.md#private-channels) and [message confirmation dots](docs/user-guide.md#message-indicators)
@@ -142,6 +154,23 @@ the newest message to resume following incoming messages. [Message actions and r
 A green message dot means a matching radio echo or DM acknowledgement returned.
 A muted grey dot means no confirmation has returned; it does **not** necessarily
 mean the message failed. Channel echoes do not confirm delivery to every member.
+
+## Support the project
+
+If MeshCore Zero is useful to you, optional Bitcoin donations help support its development.
+Open **Settings → Donate** on the Cardputer, or scan this QR with your Bitcoin wallet.
+
+<p align="center">
+  <img src="docs/images/donate-bitcoin.png" alt="Bitcoin donation QR code" width="185">
+</p>
+
+**Bitcoin · mainnet**
+
+```text
+bc1qfza9fgyrp7pe8kule4g690mhz7gavat8chqdu5
+```
+
+Donating is optional; all app features remain available without a donation.
 
 ## Help
 

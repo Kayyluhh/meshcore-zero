@@ -24,7 +24,7 @@ class ProtocolSettingsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_settings_entry_edit_cancel_unscoped_cycle_and_reset(self):
         u=self.ui;s=self.store;s.set('region','SCO')
-        u.screen='settings';u.selected=8;await u.key('down');await u.key('enter')
+        u.settings_ui.focus('protocol');await u.key('enter')
         self.assertEqual(u.screen,'protocol');self.assertEqual(u.active_tab(),4)
         self.assertEqual(protocol_config(s),('sco',3));self.assertEqual(u.render().size,(320,170))
         before=u.render_key();await u.key('enter');await u.key('x')
@@ -47,7 +47,7 @@ class ProtocolSettingsTests(unittest.IsolatedAsyncioTestCase):
         finally:second.db.close()
         await u.key('down');await u.key('enter')
         self.assertEqual(protocol_config(s),('sco',3));self.assertIsNone(s.get('path_bytes_SCO'))
-        await u.key('escape');self.assertEqual((u.screen,u.selected),('settings',9))
+        await u.key('escape');self.assertEqual((u.screen,u.selected),('settings',2))
 
     async def test_all_sizes_and_scopes_reach_encoded_messages_and_startup_adverts(self):
         s=self.store;s.set('region','US')

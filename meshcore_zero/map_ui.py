@@ -99,12 +99,12 @@ class MapUI:
     async def key(self,key):
         u=self.ui
         if u.screen=='gps_sharing':
-            if key=='escape' or key=='enter' and self.share_choice==1:u.screen='settings';u.selected=8
+            if key=='escape' or key=='enter' and self.share_choice==1:u.settings_ui.focus('gps')
             elif key in ('tab','left','right','up','down'):self.share_choice=1-self.share_choice
             elif key=='enter':
                 u.store.set('gps_broadcast','on');u.gps.last_broadcast=float('-inf')
                 if u.backend:u.backend.update_location_policy()
-                u.screen='settings';u.selected=8;u.notice('Sharing enabled · waiting for fresh GPS')
+                u.settings_ui.focus('gps');u.notice('Sharing enabled · waiting for fresh GPS')
             return
         if u.screen=='map_position':
             if key=='escape':u.screen='map';self.input=''

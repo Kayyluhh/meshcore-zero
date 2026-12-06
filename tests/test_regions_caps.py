@@ -18,7 +18,7 @@ class RegionTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 s=Store(tmp);s.set('identity','synthetic-identity');s.set('coding_rate_US',8)
                 s.join('#testing');s.add('#testing','Peer','Saved history')
-                ui=UI(s);ui.screen='settings';ui.selected=0
+                ui=UI(s);ui.settings_ui.focus('region')
                 await ui.key('enter');self.assertEqual(ui.screen,'regions')
                 await ui.key('down');await ui.key('down');await ui.key('enter')
                 self.assertEqual(s.get('region'),'JP');self.assertEqual(s.get('identity'),'synthetic-identity')
