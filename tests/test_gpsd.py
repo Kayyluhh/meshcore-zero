@@ -112,3 +112,17 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
                     await gps.run();self.assertEqual(serial.called,safe)
                     if not safe:self.assertEqual(gps.status,'GPS service unavailable')
                 store.db.close()
+
+    async def test_browser_gps_lease_works_outside_native_map_and_expires_without_broadcast(self):
+        for until,expected in ((40,1),(9,0)):
+            with tempfile.TemporaryDirectory() as tmp:
+                store=Store(tmp);store.set('gps_broadcast','off')
+                ui=SimpleNamespace(running=True,screen='inbox',store=store,launch_state='',startup_release=None,
+                    web=SimpleNamespace(server=SimpleNamespace(gps_until=until)))
+                ui.backend=SimpleNamespace(engine=SimpleNamespace(is_running=True),update_location_policy=lambda:None,announce=AsyncMock())
+                gps=GPS(ui);source=SimpleNamespace(gpsd=True,read=lambda:[],close=lambda:None)
+                async def finish(_):ui.running=False
+                with patch('meshcore_zero.gps.time.monotonic',return_value=10),patch('meshcore_zero.gpsd.GPSDInput.connect',AsyncMock(return_value=source)) as connect,patch('meshcore_zero.gps.asyncio.sleep',finish):
+                    await gps.run();self.assertEqual(connect.await_count,expected)
+                ui.backend.announce.assert_not_awaited();self.assertEqual(store.get('gps_broadcast'),'off')
+                store.db.close()

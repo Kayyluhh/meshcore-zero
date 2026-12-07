@@ -33,6 +33,8 @@ class DemoBackend:
     def sync_channels(self):
         pass
 
+    def leave_channel(self, cid):self.store.leave(cid)
+
     def demo_signal(self):
         rng, now = random.Random(1), time.time()
         for age in sorted((rng.uniform(0, 3500) for _ in range(160)), reverse=True):
@@ -58,6 +60,7 @@ def demo_ui(store):
         return [json.loads(r[0]) for r in store.db.execute('SELECT data FROM nodes ORDER BY key')]
     return SimpleNamespace(store=store, backend=DemoBackend(store), tasks=set(), nodes=nodes,
                            repeater_passwords=SimpleNamespace(get=lambda _: None), notice=print, local_name=lambda: 'Zero-demo',
+                           gps=SimpleNamespace(fresh=lambda: SimpleNamespace(latitude=55.95,longitude=-3.19),status='GPS fix'),
                            map_ui=SimpleNamespace(centre=lambda: demo_centre(store), dots=lambda _: demo_dots(nodes())))
 
 
@@ -84,7 +87,8 @@ async def main():
         store = Store(directory)
         try:
             store.join('#meshcore')
-            store.add('public', 'Alex', 'Anyone out on the mesh today?', unread=True)
+            store.add('public', 'Alex', 'Anyone out on the mesh today?', unread=True,route=json.dumps({'kind':'flood','size':2,'hops':['aabb','ccdd'],'rssi':-95,'snr':4.5}))
+            store.add('public','Zero-demo','Heading to the hill this afternoon.',status='sent')
             store.add('#meshcore', 'Sam', '<b>Markup must show as text</b>')
             with store.db:
                 for key, name, kind, lat, lon in (('a' * 64, 'Mom', 1, 55.97, -3.17), ('b' * 64, 'Hilltop', 2, 55.88, -3.30),

@@ -1,6 +1,7 @@
 'use strict';
 // North-up and offline: no map provider is contacted.
 let mapData = null, mapZoom = null, mapPan = [0, 0], mapPicked = '', mapShown = '';
+let mapMode = 'auto';
 const MAP_SIZE = 600;
 
 function kilometres(from, to) {
@@ -89,6 +90,9 @@ function buildMap() {
     button.type = 'button'; button.setAttribute('aria-label', name); button.onclick = action;
     bar.append(button);
   }
+  const gps = element('button', 'plain', 'Use device GPS'); gps.id = 'map-gps'; gps.type = 'button';
+  gps.onclick = async () => { mapMode = 'gps'; mapPan = [0,0]; mapZoom = null; mapShown = ''; await loadMap().catch(error => { $('notice').textContent = error.message; }); };
+  bar.append(gps);
   bar.append(element('small', '', '● Person  ▲ Repeater  ■ Other · hollow: not heard for a day'));
   const plot = svg('svg', {viewBox: `0 0 ${MAP_SIZE} ${MAP_SIZE}`, id: 'map-plot', 'aria-label': 'Node map, north up'});
   let drag = null;
@@ -110,20 +114,22 @@ function buildMap() {
   form.append(input, button);
   form.onsubmit = async event => {
     event.preventDefault();
-    try { await api('/api/position', {text: input.value}); input.value = ''; $('notice').textContent = ''; mapShown = ''; await loadMap(); }
+    try { await api('/api/position', {text: input.value}); mapMode = input.value.trim() ? 'manual' : 'auto'; mapPan = [0,0]; input.value = ''; $('notice').textContent = ''; mapShown = ''; await loadMap(); }
     catch (error) { $('notice').textContent = error.message; }
   };
   const source = element('p', 'empty'); source.id = 'map-source';
   $('content').replaceChildren(bar, plot, detail, source, form);
 }
 async function loadMap() {
-  const data = await api('/api/map');
+  if (mapMode === 'gps') await api('/api/map/gps', {});
+  const data = await api('/api/map?mode=' + mapMode);
   if (view !== 'map') return;
   const key = JSON.stringify([data.centre, data.source, data.total, data.nodes.map(n => ({...n, age: n.age === null ? null : Math.floor(n.age / 60)}))]);
   if (key === mapShown && $('map-plot')) return;
   mapShown = key;
   mapData = data;
   if (!$('map-plot')) buildMap();
-  $('map-source').textContent = data.centre ? `Your position: ${data.source}. It is shown only here and is not broadcast by this page.` : 'Set your position to see distances. It is saved on the device and is not broadcast.';
+  $('map-gps').setAttribute('aria-pressed', String(mapMode === 'gps'));
+  $('map-source').textContent = mapMode === 'gps' && !data.centre ? data.source + ' · waiting for a fresh fix on the Cardputer (not this browser). Broadcasting stays unchanged.' : data.centre ? `Your position: ${data.source}. It is shown only here and is not broadcast by this page.` : 'Set your position to see distances. It is saved on the device and is not broadcast.';
   drawMap();
 }

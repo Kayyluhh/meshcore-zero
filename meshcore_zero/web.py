@@ -33,6 +33,7 @@ STATIC = {
     '/start.js': ('start.js', 'text/javascript; charset=utf-8'),
     '/map.js': ('map.js', 'text/javascript; charset=utf-8'),
     '/favicon.png': ('favicon.png', 'image/png'),
+    '/channels.js': ('channels.js', 'text/javascript; charset=utf-8'),
     '/repeater.js': ('repeater.js', 'text/javascript; charset=utf-8'),
     '/style.css': ('style.css', 'text/css; charset=utf-8'),
 }
@@ -97,6 +98,7 @@ class WebServer:
         self.server = None
         self.clients = set()
         self.sending = None
+        self.gps_until = 0
         from .web_repeater import WebRepeater
         self.repeaters = WebRepeater(ui)
         hostname = socket.gethostname().lower().rstrip('.')
@@ -239,18 +241,27 @@ class WebServer:
         if path == '/api/signal':
             return self.ui.backend.signal.snapshot(self.ui.backend)
         if path == '/api/map':
-            return self.map()
+            return self.map(query.get('mode',['auto'])[0])
         raise HTTPError(404, 'Not found')
 
     def state(self, selected):
         backend = self.ui.backend
-        chats = [{'id': c['id'], 'name': c['name'], 'kind': c['kind'], 'unread': c['unread'],
+        from .channels import channel_type
+        from .message_actions import valid_route
+        chats = [{'type': channel_type(c), 'id': c['id'], 'name': c['name'], 'kind': c['kind'], 'unread': c['unread'],
                   'muted': bool(c['muted']), 'preview': c['preview'], 'timestamp': c['timestamp']}
                  for c in self.store.chats()]
+        rows=self.store.history(selected) if selected else []
         history = [{k: m[k] for k in ('id', 'sender', 'text', 'timestamp', 'status', 'heard_hops')}
-                   for m in self.store.history(selected)] if selected else []
+                   for m in rows]
+        routes={m['id']:m.get('route') for m in rows}
         for message in history:
             message['outgoing'] = message['status'] != 'received'
+            raw=routes.get(message['id'])
+            route=json.loads(raw) if raw and valid_route(raw) else None
+            message['hops']=(message['heard_hops'] if message['outgoing'] else
+                len(route['hops']) if route and route['kind']=='flood' else None)
+            if message['outgoing'] and message['sender']=='You':message['sender']=self.ui.local_name()
         name = self.ui.local_name()
         return {'name': name, 'paired': bool(self.auth), 'online': bool(backend.engine and backend.engine.is_running),
                 'radio': backend.state, 'error': backend.error, 'chats': chats, 'history': history,
@@ -260,8 +271,17 @@ class WebServer:
         fields = ('public_key', 'name', 'adv_type', 'map_heard_at', 'map_rssi', 'map_snr')
         return [{k: n.get(k) for k in fields} for n in self.ui.nodes()]
 
-    def map(self):
+    def map(self,mode='auto'):
+        if mode not in ('auto','gps','manual'):raise ValueError('Unknown map centre mode')
         centre, source = self.ui.map_ui.centre()
+        gps=getattr(self.ui,'gps',None)
+        if mode=='gps':
+            fix=gps.fresh() if gps else None
+            centre=(fix.latitude,fix.longitude) if fix else None
+            source='Device GPS' if fix else ('Device GPS · '+gps.status if gps else 'Device GPS unavailable')
+        elif mode=='manual':
+            from .map_ui import manual_position
+            centre=manual_position(self.store.get('map_position',''));source='Manual'
         # Ages and positions do not depend on the centre, so any origin will do.
         dots = self.ui.map_ui.dots(centre or (0.0, 0.0))
         nodes = []
@@ -303,12 +323,41 @@ class WebServer:
             self.store.read(self.chat(body)['id'])
             return 200, {}
         if path == '/api/join':
-            name = body.get('name')
-            if not isinstance(name, str):
-                raise HTTPError(400, 'Channel name required')
-            cid = self.store.join_public() if name.strip().lower() == 'public' else self.store.join(name)
+            name = body.get('name','')
+            kind = body.get('type')
+            if not isinstance(name,str):raise HTTPError(400,'Channel name required')
+            if kind is None:kind='public' if name.strip().lower()=='public' else 'hashtag'
+            if kind=='private':
+                from .channels import join_private
+                key=body.get('key')
+                if not isinstance(key,str) or len(key)>96:raise ValueError('Use a 16-byte shared key in Hex or Base64')
+                cid=join_private(self.store,name,key)
+            elif kind=='public':cid=self.store.join_public()
+            elif kind=='hashtag':cid=self.store.join(name)
+            else:raise ValueError('Choose Hashtag, Private or Public')
             self.ui.backend.sync_channels()
             return 200, {'chat': cid}
+        if path == '/api/leave':
+            chat=self.chat(body)
+            if chat['kind']!='channel':raise ValueError('Select a channel to leave')
+            if body.get('confirm') is not True:raise ValueError('Confirm leaving this channel and deleting its local history')
+            if self.sending or self.ui.backend.send_lock.locked():raise HTTPError(409,'Radio busy · try leaving after sending')
+            self.ui.backend.leave_channel(chat['id'])
+            getattr(self.ui,'drafts',{}).pop(chat['id'],None)
+            if getattr(self.ui,'chat',None) and self.ui.chat['id']==chat['id']:
+                self.ui.chat=None;self.ui.draft='';self.ui.screen='inbox'
+                if getattr(self.ui,'message_actions',None):self.ui.message_actions.reset()
+            channel_ui=getattr(self.ui,'channel_ui',None)
+            if channel_ui and channel_ui.chat and channel_ui.chat['id']==chat['id']:
+                channel_ui.chat=None
+                if self.ui.screen=='channel_options':self.ui.screen='inbox'
+            target=getattr(self.ui,'leave_target',None)
+            if target and target['id']==chat['id']:self.ui.leave_target=None
+            if hasattr(self.ui,'selected'):self.ui.selected=min(self.ui.selected,max(0,len(self.store.chats())-1))
+            return 200, {}
+        if path == '/api/map/gps':
+            self.gps_until=time.monotonic()+30
+            return 200, {'status':'Local GPS requested; location broadcasting unchanged'}
         if path == '/api/spot':
             label = body.get('label')
             if not isinstance(label, str):

@@ -18,16 +18,17 @@ async function api(path, body) {
   return result;
 }
 function lockPage(locked) {
-  for (const part of document.querySelectorAll('aside, main')) part.inert = locked;
+  for (const part of document.querySelectorAll('#toolbar, aside, main')) part.inert = locked;
 }
 function showPairing() {
   if (!$('pair').hidden) return;
+  if (typeof closeChannelDialogs === 'function') closeChannelDialogs();
   request++;  // Ignore any refresh still in flight.
   // Leave nothing private on screen behind the pairing form.
   state = null; selected = ''; view = 'chat'; shown = shownChat = shownChats = '';
   for (const key of Object.keys(drafts)) delete drafts[key];
   $('chats').replaceChildren(); $('content').replaceChildren();
-  $('text').value = $('notice').textContent = ''; $('name').textContent = 'MeshCore Zero';
+  $('text').value = $('notice').textContent = ''; $('name').textContent = 'Not paired';
   $('title').textContent = 'Choose a conversation';
   $('compose').hidden = true;
   $('pair').hidden = false;
@@ -62,7 +63,9 @@ function drawChats() {
     button.type = 'button';
     button.dataset.chat = chat.id;
     button.setAttribute('aria-current', String(view === 'chat' && chat.id === selected));
-    button.append(element('strong', '', chat.name));
+    const symbol = {public:'◎', private:'▣', hashtag:'#', dm:'@'}[chat.type] || '';
+    const label = chat.type === 'hashtag' ? chat.name.replace(/^#+/, '') : chat.name;
+    button.append(element('strong', '', (symbol ? symbol + ' ' : '') + label));
     if (chat.unread) button.append(element('span', 'unread', String(chat.unread)));
     button.append(element('small', '', chat.preview || (chat.kind === 'dm' ? 'Direct message' : 'Channel')));
     button.onclick = () => open(chat.id);
@@ -80,11 +83,15 @@ function drawMessages() {
   box.replaceChildren(...state.history.map(message => {
     const bubble = element('div', message.outgoing ? 'message out' : 'message');
     const bad = ['failed', 'unconfirmed', 'interrupted'].includes(message.status);
-    let detail = message.sender + ' · ' + time(message.timestamp);
-    if (message.outgoing) detail += ' · ' + message.status;
-    if (message.heard_hops !== null) detail += ' · repeated';
-    bubble.append(element('small', bad ? 'bad' : '', detail), element('p', '', message.text));
-    const reply = element('button', 'reply plain', 'Reply');
+    const line = element('p', 'message-line');
+    line.append(element('span', 'message-text', message.text));
+    const reply = element('button', 'reply');
+    reply.setAttribute('aria-label', 'Reply to ' + message.sender); reply.title = 'Reply';
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 20 20'); icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M8 4 2 9l6 5V10c5 0 7 2 9 6 0-7-3-10-9-10Z');
+    icon.append(path); reply.append(icon);
     reply.type = 'button';
     reply.onclick = async () => {
       const chat = selected, draft = $('text').value;
@@ -96,7 +103,15 @@ function drawMessages() {
         }
       } catch (error) { $('notice').textContent = error.message; }
     };
-    bubble.append(reply);
+    line.append(document.createTextNode(' '), reply);
+    const meta = element('div', 'message-meta');
+    const author = element('strong', 'message-author', message.sender);
+    const hops = message.hops == null ? '— hops' : message.hops + ' hops';
+    const stamp = element('span', 'message-stamp', time(message.timestamp) + ' · ' + hops);
+    stamp.title = message.outgoing ? 'Observed echo hops, not delivery confirmation' : 'Observed relay hops; — means route not recorded';
+    meta.append(author, stamp);
+    if (bad) meta.append(element('span', 'bad', message.status));
+    bubble.append(line, meta);
     return bubble;
   }));
   if (!state.history.length) box.append(element('p', 'empty', 'No messages yet.'));
@@ -111,17 +126,18 @@ function drawCount() {
   $('send').disabled = busy || !state.online || left < 0 || !$('text').value.trim();
 }
 function draw() {
-  $('name').textContent = state.name;
+  $('name').textContent = 'Node: ' + state.name;
   $('logout').hidden = !state.paired;
   $('radio').textContent = state.online ? state.radio : (state.error || state.radio);
   $('radio').className = state.online ? '' : 'off';
   drawChats();
-  for (const button of document.querySelectorAll('#views button')) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  for (const button of document.querySelectorAll('#views button')) button.setAttribute('aria-pressed', String(button.dataset.view === (view === 'repeater' ? 'nodes' : view)));
+  $('leave-channel').hidden = view !== 'chat' || current()?.kind !== 'channel';
   if (view !== 'chat') return;
   const chat = current();
   $('compose').hidden = !chat;
   if (chat) { $('title').textContent = chat.name; drawMessages(); drawCount(); }
-  else if (selected) { $('title').textContent = 'Conversation removed'; $('content').replaceChildren(); }
+  else { $('title').textContent = selected ? 'Conversation removed' : 'Choose a conversation'; $('content').replaceChildren(element('p','empty','Select a conversation or add a channel to get started.')); }
 }
 async function refresh() {
   const mine = ++request;
@@ -145,6 +161,7 @@ async function refresh() {
 function leaveView() {
   drafts[selected] = $('text').value;
   $('notice').textContent = '';
+  $('leave-channel').hidden = true;
   shownChat = '';
   $('content').replaceChildren();
   document.body.classList.add('open');
@@ -208,10 +225,5 @@ $('compose').onsubmit = async event => {
   } catch (error) { $('notice').textContent = error.message; }
   busy = false;
   refresh();
-};
-$('join').onsubmit = async event => {
-  event.preventDefault();
-  try { const {chat} = await api('/api/join', {name: $('channel').value}); $('channel').value = ''; open(chat); }
-  catch (error) { $('notice').textContent = error.message; document.body.classList.add('open'); }
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

@@ -295,9 +295,38 @@ hostname URL; if your network/browser cannot resolve `.local`, use the IP addres
 instead. Hostname and IP browser sessions each need pairing. This uses the
 system’s existing DNS/mDNS setup; it does not rename the device or install a DNS service.
 
-Each message has **Reply**: it inserts `@Display name: ` before your current
+The top toolbar centers **MeshCore Zero** and contains **Channels**, **Nodes**,
+**Signal**, **Map**, **Add Channel**, and **Sign out** (when paired). The sidebar
+lists conversations, with different symbols for Public, hashtags, private
+channels and DMs.
+
+Each message has a small inline **Reply** arrow at the end of its text: it inserts `@Display name: ` before your current
 draft, without quoting the original message or sending. Edit the draft and press
 Send when ready; normal radio byte limits still apply.
+
+Message dates/times are muted beside the brighter sender name. The following
+hop count uses recorded incoming routes or an outgoing message’s observed echo;
+it is not delivery confirmation. **— hops** means no usable route was recorded.
+
+**Add Channel** opens a dialog with **Hashtag** selected and `#` prefilled.
+Extra leading hashtags are normalized. **Private** takes a channel name and a
+masked 16-byte shared key in 32-character Hex or Base64, matching the native
+app. **Public** joins or opens the shared Public channel. Secret input is cleared
+on submission, channel-type changes, cancellation and sign-out; keys are never
+returned in the conversation API.
+
+Open a channel and select **Leave channel**. The confirmation defaults to
+**Cancel** and explains that leaving removes its saved history on this device.
+Other channels remain joined. The app refuses to leave while a send is active;
+DMs do not show this action.
+
+On **Map**, choose **Use device GPS** to center on a fresh fix from the
+Cardputer’s onboard/CAP receiver through GPSD or UART. This does not use your
+phone/browser’s location and does not turn on GPS broadcasting. If there is no
+fresh fix, the page says it is waiting rather than using an old fix as current.
+While selected, the visible map renews a short local GPS-reading lease; it expires
+about 30 seconds after the last request if the page closes or leaves Map.
+Manual coordinates remain available and are not overwritten by GPS centering.
 
 In **Nodes**, select a **Repeater** to request status with its password or choose
 **Use password saved on device**. Passwords are never returned to the browser or

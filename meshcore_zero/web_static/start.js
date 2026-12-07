@@ -15,6 +15,9 @@ for (const button of document.querySelectorAll('#views button')) button.onclick 
   leaveView();
   view = button.dataset.view;
   signalShown = mapShown = '';
+  if (view === 'chat') {
+    document.body.classList.remove('open'); refresh(); return;
+  }
   $('title').textContent = panels[view].title;
   $('compose').hidden = true;
   if (state) draw();

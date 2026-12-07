@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.42 — 2026-12-06
+
+- Pass 238 local and ARM64 tests. Verify desktop/phone layouts, inline replies and all join dialog types with disposable browser data. Install/open through APPLaunch; verify physical LCD transfers, hostname-served asset integrity and pairing enforcement for new channel/GPS actions. Preserve real identity, channels and history; no real channel mutations or location broadcasts are used for testing.
+
+- Redesign the browser client with a centered MeshCore Zero toolbar, Channels/Nodes/Signal/Map navigation, Add Channel and sign-out controls, responsive conversation panels and compact chat bubbles inspired by the supplied reference.
+- Replace Reply text buttons with accessible inline arrow icons. Separate brighter sender names from muted dates/times and display observed hop counts, retaining unknown routes as — hops and identifying outgoing counts as echoes rather than delivery.
+- Add a default-Hashtag Add Channel dialog with Private Hex/Base64 shared-key and Public options, plus confirmed Leave channel matching native history deletion and radio-busy protection. Clear secret inputs and synchronize native views after leaving.
+- Add local-only device GPS centering to the web map with a short expiring read lease, fresh-fix waiting state and manual-position fallback; do not enable location broadcasting or use browser geolocation.
+
 ## 0.1.41 — 2026-12-06
 
 - Publish to GitHub and the Cardputer app store (submission #1381); verify both live registries list v0.1.41 with the tested package checksum.

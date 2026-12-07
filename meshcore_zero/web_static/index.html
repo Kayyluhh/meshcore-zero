@@ -17,22 +17,47 @@
     <p id="pair-error" role="alert"></p>
   </form>
 </section>
+<header id="toolbar">
+  <nav id="views" aria-label="Views"><button data-view="chat" type="button">Channels</button><button data-view="nodes" type="button">Nodes</button><button data-view="signal" type="button">Signal</button><button data-view="map" type="button">Map</button></nav>
+  <div class="brand"><h1>MeshCore Zero</h1><small id="name">Connecting…</small></div>
+  <div class="toolbar-actions"><button id="add-channel" type="button">+ Add Channel</button><button id="logout" type="button" hidden>Sign out</button><span id="radio" role="status">Connecting…</span></div>
+</header>
 <aside>
-  <header><h1 id="name">MeshCore Zero</h1><p id="radio" role="status">Connecting…</p><button id="logout" type="button" hidden>Sign out</button></header>
+  <h2 class="sidebar-title">Conversations</h2>
   <nav id="chats" aria-label="Conversations"></nav>
-  <form id="join"><input id="channel" aria-label="Channel name" placeholder="#channel" maxlength="31" autocomplete="off"><button>Join</button></form>
-  <div id="views"><button data-view="nodes" type="button">Nodes</button><button data-view="signal" type="button">Signal</button><button data-view="map" type="button">Map</button></div>
 </aside>
 <main>
-  <header><button id="back" type="button" aria-label="Back to conversations">‹</button><h2 id="title">Choose a conversation</h2></header>
+  <header><button id="back" type="button" aria-label="Back to conversations">‹</button><h2 id="title">Choose a conversation</h2><button id="leave-channel" type="button" class="plain" hidden>Leave channel</button></header>
   <div id="content"></div>
   <p id="notice" role="alert"></p>
   <form id="compose" hidden><textarea id="text" rows="1" aria-label="Message" placeholder="Message"></textarea><span id="count" aria-label="Bytes left"></span><button id="send">Send</button></form>
 </main>
+<dialog id="channel-dialog" aria-labelledby="channel-dialog-title">
+  <form id="join">
+    <h2 id="channel-dialog-title">Add Channel</h2>
+    <label for="channel-type">Channel type</label>
+    <select id="channel-type"><option value="hashtag">Hashtag</option><option value="private">Private</option><option value="public">Public</option></select>
+    <label for="channel" id="channel-label">Hashtag name</label>
+    <input id="channel" aria-label="Channel name" value="#" maxlength="31" autocomplete="off">
+    <label id="channel-key-label" for="channel-key" hidden>Shared key · 32 Hex characters or Base64</label>
+    <input id="channel-key" type="password" maxlength="96" autocomplete="off" aria-label="Shared channel key" hidden>
+    <p id="channel-hint" class="empty"></p><p id="join-error" role="alert"></p>
+    <div class="dialog-actions"><button id="join-cancel" type="button" class="plain">Cancel</button><button id="join-submit">Join channel</button></div>
+  </form>
+</dialog>
+<dialog id="leave-dialog" aria-labelledby="leave-title">
+  <form id="leave-form">
+    <h2 id="leave-title">Leave channel?</h2>
+    <p>This removes the channel and its saved message history from this device. Other channels are kept.</p>
+    <p id="leave-error" role="alert"></p>
+    <div class="dialog-actions"><button id="leave-cancel" type="button" class="plain" autofocus>Cancel</button><button id="leave-confirm" class="danger">Leave channel</button></div>
+  </form>
+</dialog>
 <script src="/app.js"></script>
 <script src="/signal.js"></script>
 <script src="/map.js"></script>
 <script src="/repeater.js"></script>
+<script src="/channels.js"></script>
 <script src="/start.js"></script>
 </body>
 </html>
