@@ -2,6 +2,8 @@
 
 ## 0.1.44 — 2026-12-07
 
+- Publish to GitHub and the Cardputer app store (submission #1384); verify both deployed registries list v0.1.44 with the tested package checksum.
+
 - Add optional encrypted repeater password saving and confirmed forgetting in the browser client; save only after a successful status request and share saved passwords with the device UI.
 - Add browser node sorting by type/name/last heard and filtering by node type, with saved repeaters first.
 - Use accessible icon buttons for the compact mobile toolbar, retaining desktop text labels.
