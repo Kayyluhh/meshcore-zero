@@ -84,6 +84,19 @@ function drawMessages() {
     if (message.outgoing) detail += ' · ' + message.status;
     if (message.heard_hops !== null) detail += ' · repeated';
     bubble.append(element('small', bad ? 'bad' : '', detail), element('p', '', message.text));
+    const reply = element('button', 'reply plain', 'Reply');
+    reply.type = 'button';
+    reply.onclick = async () => {
+      const chat = selected, draft = $('text').value;
+      try {
+        const result = await api('/api/reply', {chat, message: message.id, draft});
+        if (selected === chat && view === 'chat' && $('text').value === draft) {
+          $('text').value = result.text; drafts[chat] = result.text;
+          drawCount(); $('text').focus();
+        }
+      } catch (error) { $('notice').textContent = error.message; }
+    };
+    bubble.append(reply);
     return bubble;
   }));
   if (!state.history.length) box.append(element('p', 'empty', 'No messages yet.'));
@@ -159,12 +172,13 @@ async function loadNodes() {
   $('node-list').replaceChildren(...nodes.map(node => {
     const button = element('button', 'node');
     button.type = 'button';
-    button.disabled = node.adv_type !== 1;
+    button.disabled = ![1, 2].includes(node.adv_type);
     const kind = {2: 'Repeater', 3: 'Room', 4: 'Sensor'}[node.adv_type] || '';
     const signal = node.map_rssi != null ? Math.round(node.map_rssi) + ' dBm' : '';
     button.append(element('strong', '', node.name || node.public_key.slice(0, 8)), element('small', '', [kind, signal].filter(Boolean).join(' · ')),
       element('small', '', node.map_heard_at ? 'Heard ' + time(node.map_heard_at) : node.public_key.slice(0, 16)));
     button.onclick = async () => {
+      if (node.adv_type === 2) { openRepeater(node); return; }
       try { open((await api('/api/dm', {key: node.public_key})).chat); }
       catch (error) { $('notice').textContent = error.message; }
     };

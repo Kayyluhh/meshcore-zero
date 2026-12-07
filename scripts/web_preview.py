@@ -21,11 +21,14 @@ class DemoBackend:
     def __init__(self, store):
         self.store, self.region, self.error = store, 'SCO', ''
         self.state = 'Demo · no radio'
-        self.engine = SimpleNamespace(is_running=True)
+        self.engine = SimpleNamespace(is_running=True, send_telemetry_request=self.telemetry)
         self.send_lock = asyncio.Lock()
         self.radio = SimpleNamespace(crc_error_count=0, get_noise_floor=lambda: -107.5)
         self.signal = SignalLog()
         self.demo_signal()
+
+    async def telemetry(self, *args, **kwargs):
+        return {'success': True, 'telemetry_data': {'sensors': [{'channel': 1, 'type': 'voltage', 'value': 3.91}, {'channel': 2, 'type': 'temperature', 'value': 18.2}]}}
 
     def sync_channels(self):
         pass
@@ -54,7 +57,7 @@ def demo_ui(store):
     def nodes():
         return [json.loads(r[0]) for r in store.db.execute('SELECT data FROM nodes ORDER BY key')]
     return SimpleNamespace(store=store, backend=DemoBackend(store), tasks=set(), nodes=nodes,
-                           notice=print, local_name=lambda: 'Zero-demo',
+                           repeater_passwords=SimpleNamespace(get=lambda _: None), notice=print, local_name=lambda: 'Zero-demo',
                            map_ui=SimpleNamespace(centre=lambda: demo_centre(store), dots=lambda _: demo_dots(nodes())))
 
 
@@ -68,6 +71,15 @@ def demo_dots(nodes):
 
 
 async def main():
+    from meshcore_zero import web_repeater
+    async def status(*args):
+        await asyncio.sleep(.2)
+        return {'batt_milli_volts': 3910, 'total_up_time_secs': 172860, 'noise_floor': -110, 'last_snr': 7.5}, time.time()
+    async def command(backend, key, field, value=None):
+        await asyncio.sleep(.2)
+        return value if value is not None else ('Hilltop', 'Demo repeater', '12', '2')[field]
+    web_repeater.request_status = status
+    web_repeater.command = command
     with tempfile.TemporaryDirectory() as directory:
         store = Store(directory)
         try:

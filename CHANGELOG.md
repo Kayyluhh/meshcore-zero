@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.40 — 2026-12-06
+
+- Pass 226 local and ARM64 tests; verify reply draft preservation, simulated repeater status/telemetry and confirmed edits in the browser, including a phone-width layout. Install/open through APPLaunch; verify hostname HTTP access, favicon integrity, pairing enforcement and host filtering on the real device. Preserve identity, conversations and history.
+
+- Allow the device’s own hostname and .local name for the paired Wi-Fi browser client while preserving host allowlisting, pairing and same-origin protections. Show the hostname URL on the device.
+- Add web message Reply buttons that prepare display-name-only drafts without quoting or sending; preserve existing drafts and radio byte limits.
+- Add asynchronous repeater status, decoded stats/telemetry and allowlisted settings read/edit from web Nodes, with password or locally saved password authentication and explicit change confirmation. Never return credentials or raw protocol bytes.
+- Use the MeshCore Zero app icon as the web favicon.
+
 ## 0.1.39 — 2026-12-06
 
 - Clarify the README setting path, default-on behavior, 10-second message wake window, extension on each new message and return to normal Auto-dim on keypress.

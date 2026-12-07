@@ -32,11 +32,13 @@ STATIC = {
     '/signal.js': ('signal.js', 'text/javascript; charset=utf-8'),
     '/start.js': ('start.js', 'text/javascript; charset=utf-8'),
     '/map.js': ('map.js', 'text/javascript; charset=utf-8'),
+    '/favicon.png': ('favicon.png', 'image/png'),
+    '/repeater.js': ('repeater.js', 'text/javascript; charset=utf-8'),
     '/style.css': ('style.css', 'text/css; charset=utf-8'),
 }
 SECURITY = (
     "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; "
-    "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n"
+    "connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n"
     'X-Content-Type-Options: nosniff\r\n'
     'Referrer-Policy: no-referrer\r\n'
     'Cache-Control: no-store\r\n'
@@ -95,6 +97,11 @@ class WebServer:
         self.server = None
         self.clients = set()
         self.sending = None
+        from .web_repeater import WebRepeater
+        self.repeaters = WebRepeater(ui)
+        hostname = socket.gethostname().lower().rstrip('.')
+        self.hostnames = {hostname, hostname + '.local'} if re.fullmatch(r'[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?', hostname) else set()
+        if hostname.endswith('.local'):self.hostnames.add(hostname[:-6])
         root = Path(__file__).with_name('web_static')
         self.static = {path: ((root / name).read_bytes(), kind) for path, (name, kind) in STATIC.items()}
 
@@ -112,6 +119,7 @@ class WebServer:
     async def close(self):
         if not self.server:
             return
+        await self.repeaters.close()
         self.server.close()
         tasks = list(self.clients)
         for task in tasks:
@@ -149,8 +157,10 @@ class WebServer:
             async with asyncio.timeout(TIMEOUT):
                 method, target, headers = await self.read_head(reader)
                 host = headers.get('host')
-                if not local_authority(host) and not (self.auth and address_authority(host)):
-                    raise HTTPError(403, 'Open this page by its numeric address' if self.auth else 'Open this page through localhost')
+                name = (host or '').lower().split(':')[0].rstrip('.')
+                valid_name = bool(re.fullmatch(r'[a-zA-Z0-9.-]+(?::[0-9]{1,5})?', host or '')) and name in self.hostnames
+                if not local_authority(host) and not (self.auth and (address_authority(host) or valid_name)):
+                    raise HTTPError(403, 'Open this page by the device hostname or numeric address' if self.auth else 'Open this page through localhost')
                 body = await self.read_body(reader, headers) if method == 'POST' else None
             url = urlsplit(target)
             token = cookie_token(headers.get('cookie')) if self.auth else None
@@ -222,6 +232,8 @@ class WebServer:
     def get(self, path, query):
         if path == '/api/state':
             return self.state(query.get('chat', [''])[0])
+        if path == '/api/repeater':
+            return self.repeaters.result
         if path == '/api/nodes':
             return {'nodes': self.nodes()}
         if path == '/api/signal':
@@ -272,6 +284,19 @@ class WebServer:
         return dict(row)
 
     async def post(self, path, body):
+        if path == '/api/repeater':
+            return 202, self.repeaters.start(body)
+        if path == '/api/reply':
+            chat = self.chat(body)
+            mid = body.get('message')
+            row = self.store.db.execute('SELECT sender,status FROM messages WHERE id=? AND chat=?', (mid, chat['id'])).fetchone() if type(mid) is int else None
+            if not row:raise HTTPError(404, 'Message not found')
+            name = self.ui.local_name() if row['sender']=='You' and row['status']!='received' else row['sender']
+            prefix = '@' + ' '.join(name.split()) + ': '
+            limit = (16 if self.ui.backend.region=='JP' else 150) - (len((self.ui.local_name()+': ').encode()) if chat['kind']=='channel' else 0)
+            draft = body.get('draft', '')
+            if not isinstance(draft,str) or len((prefix+draft).encode())>limit:raise ValueError('Shorten your draft before replying')
+            return 200, {'text': prefix+draft}
         if path == '/api/send':
             return await self.send(self.chat(body), body.get('text'))
         if path == '/api/read':
@@ -370,7 +395,9 @@ class WebControl:
         if self.server and self.server.auth:
             if time.monotonic() - self.checked > 5 or not self.checked:
                 self.address, self.checked = network_address(), time.monotonic()
-            return f'http://{self.address}:{self.server.port}' if self.address else 'On · waiting for a network'
+            hostname = socket.gethostname().lower().rstrip('.')
+            hostname = hostname if hostname.endswith('.local') else hostname + '.local'
+            return f'http://{hostname}:{self.server.port}' if self.address and hostname in self.server.hostnames else (f'http://{self.address}:{self.server.port}' if self.address else 'On · waiting for a network')
         if self.server:
             return f'Running on {HOST}:{self.server.port}'
         return self.error or 'Off'

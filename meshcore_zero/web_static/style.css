@@ -79,3 +79,8 @@ main header{display:flex;gap:10px;align-items:center;background:var(--panel)}
 #count{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 #count.over{color:var(--bad)}
 @media(max-width:640px){body{grid-template-columns:minmax(0,1fr)}body.open aside,body:not(.open) main{display:none}#back{display:block}}
+.reply{margin-top:6px;padding:2px 8px;font-size:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.setting{margin:16px 0}.setting p{margin:4px 0}
+input[type=checkbox]{flex:none;margin-right:8px}
+.repeater-field{flex-wrap:wrap}

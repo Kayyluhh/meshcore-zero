@@ -246,6 +246,32 @@ guards. Use the appropriate regional preset and comply with local radio rules.
 
 ## Browser client
 
+Wi-Fi access accepts the Cardputer’s system hostname and its `.local` name,
+for example `http://cardputer.local:8470`, as well as its numeric IP address.
+Use your device’s actual hostname and configured port. The device shows its
+hostname URL; if your network/browser cannot resolve `.local`, use the IP address
+instead. Hostname and IP browser sessions each need pairing. This uses the
+system’s existing DNS/mDNS setup; it does not rename the device or install a DNS service.
+
+Each message has **Reply**: it inserts `@Display name: ` before your current
+draft, without quoting the original message or sending. Edit the draft and press
+Send when ready; normal radio byte limits still apply.
+
+In **Nodes**, select a **Repeater** to request status with its password or choose
+**Use password saved on device**. Passwords are never returned to the browser or
+saved by this form. Successful status displays battery estimate/voltage, uptime,
+noise floor, last SNR, clock and the decoded stats. **Fetch telemetry** explicitly
+requests available sensor readings; support and permissions depend on repeater
+firmware. Polling progress does not send more radio requests.
+
+After successful status authentication, read/edit **Name**, **Owner info**,
+**Flood advert interval**, or **Path hash size**. Read the setting first; Apply
+asks for confirmation and shows whether the repeater confirmed the change.
+Admin permission is required for changes; guest access may only allow reads.
+Authentication for these actions expires after 10 minutes or when the web server
+stops. A timeout can leave a write’s outcome unknown: read it again before retrying.
+
+
 Open **Settings > Web interface** and turn it on. It is off by default. The same
 screen sets the port (1024 to 65535, default 8470) and shows whether it is
 running. Changes apply immediately and are kept across restarts.

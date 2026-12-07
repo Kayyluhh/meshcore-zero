@@ -133,7 +133,7 @@ asleep. Turn this setting **Off** to keep the display dark until a keypress.
 | **Map and GPS** | See advertised node positions on an offline radar; share local GPSD or use direct GPS/UART or a manual centre; optionally broadcast fresh fixes |
 | **Regional presets** | Automatically detect either supported CAP; choose community presets including Scotland, Slovakia, Hungary, and experimental Japan |
 | **Identity and backups** | Import/export firmware-compatible identities; create and restore password-encrypted full backups |
-| **Browser client** | Optional conversations, node browsing, signal charts, and an offline map through a browser; off by default |
+| **Browser client** | Optional conversations with replies, repeater status/telemetry and settings, signal charts, and an offline map; hostname access with pairing; off by default |
 | **Everyday convenience** | Battery icon or percentage, message chimes, adjustable auto-dim, startup update checks, and in-app update progress |
 
 ### Settings at a glance
