@@ -7,7 +7,7 @@
 - Use accessible icon buttons for the compact mobile toolbar, retaining desktop text labels.
 - Add public-key contact entry from browser Nodes and sender dialogs; include existing DM contacts when matching channel senders and restore missing radio contacts from known DM keys without replacing learned routes.
 - Pass 244 local and ARM64 tests, build/install through APPLaunch, verify physical LCD SPI transfers, and preserve device identity, conversations and history.
-- Document DM key exchange requirements and unconfirmed-delivery limitations; physical interoperability with an older bot remains unverified.
+- Document DM key exchange requirements and unconfirmed-delivery limitations; verify a real DM acknowledgement and bot reply after correcting the recipient radio’s full contact table.
 
 ## 0.1.43 — 2026-12-06
 
