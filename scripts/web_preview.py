@@ -11,7 +11,8 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from meshcore_zero.store import Store
+from meshcore_zero.store import Store,radio_config
+from meshcore_zero.repeater_passwords import RepeaterPasswords
 from meshcore_zero.signal_log import SignalLog
 from meshcore_zero.web import WebServer
 from meshcore_zero.web_auth import Auth
@@ -19,13 +20,22 @@ from meshcore_zero.web_auth import Auth
 
 class DemoBackend:
     def __init__(self, store):
-        self.store, self.region, self.error = store, 'SCO', ''
+        self.store, self.region, self.error = store, store.get('region','US'), ''
+        self.config=radio_config(store)
         self.state = 'Demo · no radio'
-        self.engine = SimpleNamespace(is_running=True, send_telemetry_request=self.telemetry)
+        self.engine = SimpleNamespace(is_running=True, send_telemetry_request=self.telemetry, prefs=SimpleNamespace(node_name='Zero-demo',path_hash_mode=0), get_default_flood_scope=lambda:('',None))
         self.send_lock = asyncio.Lock()
         self.radio = SimpleNamespace(crc_error_count=0, get_noise_floor=lambda: -107.5)
         self.signal = SignalLog()
         self.demo_signal()
+
+    async def close(self):pass
+
+    async def start(self):
+        from meshcore_zero.regions import protocol_config
+        self.region=self.store.get('region','US');self.config=radio_config(self.store)
+        scope,size=protocol_config(self.store);self.engine.prefs.path_hash_mode=size-1
+        self.engine.get_default_flood_scope=lambda:(scope,None)
 
     async def telemetry(self, *args, **kwargs):
         return {'success': True, 'telemetry_data': {'sensors': [{'channel': 1, 'type': 'voltage', 'value': 3.91}, {'channel': 2, 'type': 'temperature', 'value': 18.2}]}}
@@ -59,7 +69,7 @@ def demo_ui(store):
     def nodes():
         return [json.loads(r[0]) for r in store.db.execute('SELECT data FROM nodes ORDER BY key')]
     return SimpleNamespace(store=store, backend=DemoBackend(store), tasks=set(), nodes=nodes,
-                           repeater_passwords=SimpleNamespace(get=lambda _: None), notice=print, local_name=lambda: 'Zero-demo',
+                           repeater_passwords=RepeaterPasswords(store), notice=print, local_name=lambda: 'Zero-demo',
                            gps=SimpleNamespace(fresh=lambda: SimpleNamespace(latitude=55.95,longitude=-3.19),status='GPS fix'),
                            map_ui=SimpleNamespace(centre=lambda: demo_centre(store), dots=lambda _: demo_dots(nodes())))
 

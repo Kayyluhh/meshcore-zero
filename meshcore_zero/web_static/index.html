@@ -19,7 +19,7 @@
 </section>
 <header id="toolbar">
   <div class="brand"><h1>MeshCore Zero</h1><small class="node-line"><span id="name">Connecting…</span><span aria-hidden="true"> - </span><span id="radio" role="status">Connecting…</span></small></div>
-  <nav id="views" aria-label="Views"><button data-view="chat" type="button">Channels</button><button data-view="nodes" type="button">Nodes</button><button data-view="signal" type="button">Signal</button><button data-view="map" type="button">Map</button><button id="add-channel" type="button">+ Add Channel</button><button id="logout" type="button" hidden>Sign out</button></nav>
+  <nav id="views" aria-label="Views"><button data-view="chat" type="button">Channels</button><button data-view="nodes" type="button">Nodes</button><button data-view="signal" type="button">Signal</button><button data-view="map" type="button">Map</button><button data-view="settings" type="button">Settings</button><button id="add-channel" type="button">+ Add Channel</button><button id="logout" type="button" hidden>Sign out</button></nav>
 </header>
 <aside>
   <h2 class="sidebar-title">Conversations</h2>
@@ -29,7 +29,12 @@
   <header><button id="back" type="button" aria-label="Back to conversations">‹</button><h2 id="title">Choose a conversation</h2><button id="leave-channel" type="button" class="plain" hidden>Leave channel</button></header>
   <div id="content"></div>
   <p id="notice" role="alert"></p>
-  <form id="compose" hidden><textarea id="text" rows="1" aria-label="Message" placeholder="Message"></textarea><span id="count" aria-label="Bytes left"></span><button id="send">Send</button></form>
+  <form id="compose" hidden><button id="emoji-toggle" type="button" class="plain" aria-label="Choose emoji" aria-expanded="false" aria-controls="emoji-picker">☺</button><textarea id="text" rows="1" aria-label="Message" placeholder="Message"></textarea><span id="count" aria-label="Bytes left"></span><button id="send">Send</button></form>
+<section id="emoji-picker" hidden aria-label="Emoji picker">
+    <div class="bar"><strong>Emoji</strong><button id="emoji-close" type="button" class="plain" aria-label="Close emoji picker">×</button></div>
+    <input id="emoji-search" type="search" aria-label="Search emoji" placeholder="Search emoji">
+    <div id="emoji-grid"></div><p class="empty">Emoji appearance follows your device’s font.</p>
+  </section>
 </main>
 <dialog id="channel-dialog" aria-labelledby="channel-dialog-title">
   <form id="join">
@@ -71,6 +76,8 @@
 <script src="/map.js"></script>
 <script src="/repeater.js"></script>
 <script src="/channels.js"></script>
+<script src="/emoji.js"></script>
+<script src="/settings.js"></script>
 <script src="/start.js"></script>
 </body>
 </html>

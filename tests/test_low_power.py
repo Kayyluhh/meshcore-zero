@@ -87,6 +87,7 @@ class SettingsTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store=Store(tmp);ui=UI(store);power=ui.low_power_ui
             power.control.enable=AsyncMock();power.control.close=AsyncMock()
+            power.control.usb_permission_needed=lambda:False
             self.assertFalse(power.control.active)
             ui.settings_ui.focus('low_power');await ui.key('enter')
             self.assertEqual(ui.screen,'low_power');ui.render()
@@ -96,6 +97,17 @@ class SettingsTests(unittest.IsolatedAsyncioTestCase):
             power.control.enable.assert_awaited_once_with('')
             self.assertIsNone(store.get('low_power'))
             store.db.close()
+
+    async def test_password_prompt_when_usb_permission_is_needed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(tmp);ui=UI(store);power=ui.low_power_ui
+            power.control.enable=AsyncMock();power.control.usb_permission_needed=lambda:True
+            power.open();await ui.key('right');await ui.key('enter')
+            self.assertEqual(power.state,'password')
+            for key in 'dummy':await ui.key(key)
+            self.assertEqual(power.password,'dummy');ui.render()
+            await ui.key('escape');self.assertEqual(power.password,'')
+            power.control.enable.assert_not_called();store.db.close()
 
 class USBTests(unittest.TestCase):
     def test_exact_chip_only_autosuspend_then_restore(self):

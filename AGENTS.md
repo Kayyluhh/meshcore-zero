@@ -1,5 +1,9 @@
 # Project instructions
 
+- Use the user’s designated stationary base device for all development,
+  deployment and hardware testing. Do not use the travel node unless explicitly
+  requested. Obtain private connection details from the current chat, not Git.
+
 - Use `#testing` for every physical over-the-air transmission test. Never send
   test traffic to Public or another channel unless the user explicitly asks.
 - Preserve the device identity, message history, and joined channels when

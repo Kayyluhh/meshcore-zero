@@ -41,6 +41,19 @@ Current app screens rendered with fictional conversations, nodes, and locations.
 | **Saved repeaters first** | **Remote repeater settings** |
 | ![Nodes list with a saved repeater at the top](screenshots/nodes.png) | ![Repeater settings menu with name, owner info, advert interval and path hash size](screenshots/repeater-settings.png) |
 
+### Web client
+
+Manage conversations, choose emojis, and adjust the Cardputer’s settings from a
+paired desktop or phone browser. Screenshots below use fictional data.
+
+| Chat with searchable emoji | Radio and device settings |
+| :---: | :---: |
+| ![Web chat with the common emoji picker](screenshots/web-chat.jpg) | ![Web settings for presets, coding rate, scope and path hashes](screenshots/web-settings.jpg) |
+
+<p align="center"><img src="screenshots/web-mobile.jpg" width="280" alt="Mobile web client with compact toolbar and emoji picker"></p>
+
+[Set up browser access and pairing →](docs/user-guide.md#browser-client)
+
 ## Install
 
 ### From the Cardputer app store
@@ -142,7 +155,7 @@ choice, off by default; it is not enabled automatically on the next launch.
 | **Map and GPS** | See advertised node positions on an offline radar; share local GPSD or use direct GPS/UART or a manual centre; optionally broadcast fresh fixes |
 | **Regional presets** | Automatically detect either supported CAP; choose community presets including Scotland, Slovakia, Hungary, and experimental Japan |
 | **Identity and backups** | Import/export firmware-compatible identities; create and restore password-encrypted full backups |
-| **Browser client** | Compact chat with inline replies, observed hops and sender-to-DM navigation; public-key contact entry, node type sorting/filtering, encrypted repeater password saving, mobile toolbar icons, channel dialogs, repeater tools, signal charts and a wide desktop map with device GPS centering; off by default |
+| **Browser client** | Searchable emoji picker; paired radio, GPS, name, display and sound settings; compact chat with inline replies, observed hops and sender-to-DM navigation; public-key contact entry, node type sorting/filtering, encrypted repeater password saving, mobile toolbar icons, channel dialogs, repeater tools, signal charts and a wide desktop map with device GPS centering; off by default |
 | **Everyday convenience** | Battery icon or percentage, message chimes, adjustable auto-dim, startup update checks, and in-app update progress |
 
 ### Settings at a glance

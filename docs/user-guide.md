@@ -310,6 +310,22 @@ Message sender names and muted dates/times appear above the message text. The fo
 hop count uses recorded incoming routes or an outgoing message’s observed echo;
 it is not delivery confirmation. **— hops** means no usable route was recorded.
 
+Use the smile button beside the message input for common reactions and radio,
+travel, outdoor and weather emojis. Search by words such as “wave”, “laugh” or
+“battery”. Selection inserts at the cursor or replaces selected text. Appearance
+uses your browser’s native emoji font (iOS uses its Apple emoji). Emoji count
+toward the radio’s UTF-8 byte limit; over-limit drafts cannot be sent.
+
+**Settings** in the toolbar controls the node name, radio region preset, coding
+rate, region scope, path-hash size, GPS broadcasting, auto-dim, message wake,
+battery display and chime. Settings are shared with the physical app. Save
+changes, then choose **Apply radio settings** to restart the radio briefly while
+keeping the web client connected. The page shows when radio changes are pending.
+GPS broadcasting requires confirmation before sharing precise location, and
+experimental presets retain their warnings and CAP restrictions. Identity keys,
+encrypted backup/restore, app updates, network access and low power mode remain
+in the Cardputer’s Settings menu.
+
 In **Nodes**, sort by last heard, name or node type, or filter to people,
 repeaters, rooms or sensors. Repeaters with saved passwords stay first.
 The mobile toolbar uses icon buttons with accessible labels.

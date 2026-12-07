@@ -23,6 +23,7 @@ function lockPage(locked) {
 function showPairing() {
   if (!$('pair').hidden) return;
   if (typeof closeChannelDialogs === 'function') closeChannelDialogs();
+  if (typeof closeEmoji === "function") closeEmoji();
   request++;  // Ignore any refresh still in flight.
   // Leave nothing private on screen behind the pairing form.
   state = null; selected = ''; view = 'chat'; shown = shownChat = shownChats = '';
@@ -165,6 +166,7 @@ async function refresh() {
   } finally { pending--; }
 }
 function leaveView() {
+  if (typeof closeEmoji === "function") closeEmoji();
   drafts[selected] = $('text').value;
   $('notice').textContent = '';
   $('leave-channel').hidden = true;

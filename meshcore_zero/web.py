@@ -35,6 +35,8 @@ STATIC = {
     '/favicon.png': ('favicon.png', 'image/png'),
     '/channels.js': ('channels.js', 'text/javascript; charset=utf-8'),
     '/repeater.js': ('repeater.js', 'text/javascript; charset=utf-8'),
+    '/settings.js': ('settings.js', 'text/javascript; charset=utf-8'),
+    '/emoji.js': ('emoji.js', 'text/javascript; charset=utf-8'),
     '/style.css': ('style.css', 'text/css; charset=utf-8'),
 }
 SECURITY = (
@@ -101,6 +103,8 @@ class WebServer:
         self.gps_until = 0
         from .web_repeater import WebRepeater
         self.repeaters = WebRepeater(ui)
+        from .web_settings import WebSettings
+        self.settings = WebSettings(ui)
         hostname = socket.gethostname().lower().rstrip('.')
         self.hostnames = {hostname, hostname + '.local'} if re.fullmatch(r'[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?', hostname) else set()
         if hostname.endswith('.local'):self.hostnames.add(hostname[:-6])
@@ -232,6 +236,7 @@ class WebServer:
         return body
 
     def get(self, path, query):
+        if path == '/api/settings':return self.settings.snapshot()
         if path == '/api/state':
             return self.state(query.get('chat', [''])[0])
         if path == '/api/repeater':
@@ -306,6 +311,8 @@ class WebServer:
         return dict(row)
 
     async def post(self, path, body):
+        if path == '/api/settings':return 200, await self.settings.save(body)
+        if path == '/api/settings/restart':return 202, self.settings.restart(body)
         if path == '/api/repeater':
             return 202, self.repeaters.start(body)
         if path == '/api/message-dm':

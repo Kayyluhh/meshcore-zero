@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.45 — 2026-12-07
+
+- Add a searchable emoji picker beside the web message input, with common reactions and radio, travel, weather and outdoor symbols. Insert at the cursor and keep UTF-8 message limits accurate. Emoji use the browser’s native font.
+- Add a paired web Settings page for node name, region presets, coding rate, scope, 1/2/3-byte paths, GPS broadcasting, auto-dim, wake-on-message, battery display and sound. Save radio changes first, then explicitly apply them without closing the web client. Retain GPS/experimental-preset confirmations and CAP restrictions.
+- Add desktop and mobile web screenshots with fictional data to the README; use the designated base device exclusively for development/testing.
+- Pass 249 local and ARM64 tests, including protected settings validation, explicit GPS/experimental confirmations and serialized radio apply. Verify emoji cursor insertion, search and byte limits in desktop/mobile browser layouts.
+
 ## 0.1.44 — 2026-12-07
 
 - Publish to GitHub and the Cardputer app store (submission #1384); verify both deployed registries list v0.1.44 with the tested package checksum.
