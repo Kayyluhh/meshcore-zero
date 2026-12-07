@@ -2,6 +2,8 @@
 
 ## 0.1.40 — 2026-12-06
 
+- Publish to GitHub and the Cardputer app store (submission #1378); verify both live registries list v0.1.40 with the tested package checksum.
+
 - Pass 226 local and ARM64 tests; verify reply draft preservation, simulated repeater status/telemetry and confirmed edits in the browser, including a phone-width layout. Install/open through APPLaunch; verify hostname HTTP access, favicon integrity, pairing enforcement and host filtering on the real device. Preserve identity, conversations and history.
 
 - Allow the device’s own hostname and .local name for the paired Wi-Fi browser client while preserving host allowlisting, pairing and same-origin protections. Show the hostname URL on the device.
