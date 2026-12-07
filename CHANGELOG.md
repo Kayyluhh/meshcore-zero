@@ -2,6 +2,8 @@
 
 ## 0.1.41 — 2026-12-06
 
+- Publish to GitHub and the Cardputer app store (submission #1381); verify both live registries list v0.1.41 with the tested package checksum.
+
 - Pass 233 local and ARM64 tests. Install/open through APPLaunch; verify physical LCD transfers and actual Settings enable/disable with Wi-Fi and web restoration. Verify real PipeWire stream parking and exact routing restoration, including after a killed parent. Run the installed USB helper; no matching chip is present on the test device, so chip-specific autosuspend/restoration is verified with simulated sysfs devices. Preserve identity, conversations and history.
 
 - Add session-only Low power mode under Display & sound, with Cancel selected on the Wi-Fi/SSH/web/update warning. Keep LoRa reception, message wake, GPS and saved data active; suppress chimes without changing the saved preference.
