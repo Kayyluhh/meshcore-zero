@@ -9,7 +9,8 @@ log = logging.getLogger(__name__)
 
 
 class MessageSound:
-    def __init__(self, store):
+    def __init__(self, store, allowed=lambda:True):
+        self.allowed=allowed
         self.store = store
         self.player = shutil.which('paplay') or shutil.which('pw-play')
         self.file = Path(__file__).resolve().parent.parent/'assets/message.wav'
@@ -17,7 +18,7 @@ class MessageSound:
         self.last_played = float('-inf')
 
     def received(self):
-        if not self.player or self.store.get('message_sound', 'on') != 'on':
+        if not self.allowed() or not self.player or self.store.get('message_sound', 'on') != 'on':
             return
         if self.task and not self.task.done() or time.monotonic()-self.last_played < 1:
             return  # Collapse bursts rather than queue a long series of sounds.

@@ -120,6 +120,15 @@ messages do not shorten the timeout while you are actively using the screen.
 Other conversations, duplicate packets, and your own echoed messages leave it
 asleep. Turn this setting **Off** to keep the display dark until a keypress.
 
+**Low power mode** is available in **Settings → Display & sound**. After a
+confirmation warning, it disables Wi-Fi and pauses the web client while keeping
+LoRa reception active. It also enables autosuspend for the internal USB Ethernet chip when present,
+parks launcher audio, suppresses chimes, and reduces UI work while the display is dark.
+USB permission may require your system password, used once and never saved.
+Turn the mode off or exit MeshCore to restore the previous Wi-Fi state and
+USB/audio state and normal app behavior. Wi-Fi that was already off stays off. This is a session-only
+choice, off by default; it is not enabled automatically on the next launch.
+
 [Full controls and everyday use →](docs/user-guide.md#everyday-use)
 
 ## Features
@@ -141,7 +150,7 @@ asleep. Turn this setting **Off** to keep the display dark until a keypress.
 | Menu | Includes |
 | --- | --- |
 | **Donate** | Optional Bitcoin donation QR and full address |
-| **Display & sound** | Auto-dim, wake on message (default On, 10-second wake), battery icon/percentage, message sound |
+| **Display & sound** | Auto-dim, wake on message (default On, 10-second wake), low power mode, battery icon/percentage, message sound |
 | **Radio & GPS** | Region, coding rate, scope/path hashes, GPS broadcasting, announcement |
 | **Identity & backups** | Node name, identity import/export, encrypted backup/restore |
 | **Web interface** | Optional browser access and pairing |

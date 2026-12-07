@@ -407,6 +407,9 @@ class WebControl:
         self.error = ''
         self.auth.cancel()
         self.checked = 0
+        power=getattr(self.ui,'low_power_ui',None)
+        if power and power.control.active:
+            self.error='Paused · low power mode';return
         if not web_enabled(self.ui.store):
             return
         port = web_port(self.ui.store)

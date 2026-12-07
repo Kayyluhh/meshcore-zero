@@ -43,7 +43,7 @@ class GroupedSettingsTests(unittest.IsolatedAsyncioTestCase):
         await self.ui.key('tab');self.assertEqual(self.ui.screen,'inbox')
     async def test_all_actions_available_once_and_groups_back_correctly(self):
         actions=[key for items in GROUPS.values() for key,_ in items]+[key for key,_ in ROOT if key not in GROUPS]
-        self.assertEqual(len(actions),15);self.assertEqual(len(set(actions)),15)
+        self.assertEqual(len(actions),16);self.assertEqual(len(set(actions)),16)
         for group in GROUPS:
             self.ui.switch_tab(4);self.ui.selected=next(i for i,(k,_) in enumerate(ROOT) if k==group)
             await self.ui.key('enter');self.assertEqual(self.ui.settings_ui.group,group);self.ui.render()

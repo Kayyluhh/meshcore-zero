@@ -35,7 +35,8 @@ async def run(args):
     from .sound import MessageSound
     screen_idle=ScreenIdle(timeout=auto_dim(store))
     ui.screen_idle=screen_idle
-    sound=MessageSound(store)
+    sound=MessageSound(store,allowed=lambda:not ui.low_power_ui.control.active and ui.low_power_ui.state!='busy')
+    ui.sound=sound
     input_ready=asyncio.Event()
     backend=Backend(store,ui.notice,sound.received,channel_received=ui.channel_received)
     ui.backend=backend
@@ -44,6 +45,8 @@ async def run(args):
     for sig in (signal.SIGTERM,signal.SIGINT):
         loop.add_signal_handler(sig,lambda:setattr(ui,'running',False))
     try:
+        try:await ui.low_power_ui.control.recover()
+        except Exception as exc:ui.notice(str(exc))
         fb=Framebuffer()
         keyboard=Keyboard()
         loop.add_reader(keyboard.fd,input_ready.set)
@@ -81,7 +84,14 @@ async def run(args):
         await ui.web.apply()
         previous=None
         started=loop.time()
+        power_checked=started
         while ui.running and (not args.duration or loop.time()-started<args.duration):
+            if loop.time()-power_checked>=2:
+                power_checked=loop.time()
+                try:
+                    if await ui.low_power_ui.control.check():
+                        await ui.web.apply();ui.notice('Low power ended · Wi-Fi restored')
+                except Exception:ui.notice('Wi-Fi restoration pending · check system settings')
             input_ready.clear()
             keys=keyboard.read()
             if keys and await screen_idle.activity():
@@ -89,12 +99,16 @@ async def run(args):
                 previous=None  # Force the current image through the LCD on wake.
             for key in keys:
                 await ui.key(key)
-            key=ui.render_key()
-            if key!=previous:
-                fb.write(ui.render())
-                previous=ui.render_key()
+            dark=ui.low_power_ui.control.active and screen_idle.sleeping
+            if dark:
+                previous=None  # Refresh fully on key or incoming-message wake.
+            else:
+                key=ui.render_key()
+                if key!=previous:
+                    fb.write(ui.render())
+                    previous=ui.render_key()
             try:
-                await asyncio.wait_for(input_ready.wait(),timeout=.05)
+                await asyncio.wait_for(input_ready.wait(),timeout=.25 if dark else .05)
             except asyncio.TimeoutError:
                 pass
     finally:
@@ -103,6 +117,8 @@ async def run(args):
         if startup: await asyncio.gather(startup,return_exceptions=True)
         for task in list(ui.tasks): task.cancel()
         await asyncio.gather(*ui.tasks,return_exceptions=True)
+        try:await ui.low_power_ui.control.close()
+        except Exception:logging.getLogger(__name__).error('Wi-Fi restoration pending; retained recovery record for next launch')
         await backend.close()
         if ui.pending_restore:
             from .backup import apply_restore

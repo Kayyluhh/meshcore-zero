@@ -244,6 +244,48 @@ blocks transmission; reception continues. Other presets have no artificial
 message cooldown; Japan retains its packet, channel-sensing and 50 ms spacing
 guards. Use the appropriate regional preset and comply with local radio rules.
 
+## Low power mode
+
+Open **Settings → Display & sound → Low power mode** for off-grid use. It is
+**Off** at each launch. The warning explains that Wi-Fi, the web client, SSH and
+online updates become unavailable. **Cancel** is selected by default; choose
+**Enable** to proceed. LoRa continues receiving normally, messages are saved,
+and message wake and existing GPS behavior remain available. Chimes are
+suppressed until Low power mode ends; your saved Message sound preference is unchanged.
+
+While the screen is dark, MeshCore skips rendering and checks its visible UI
+less often; keyboard events still wake it promptly. It does not change LoRa
+receive timing, transmit power, regional settings or your Auto-dim preference.
+
+Turn Low power mode off to restore the prior Wi-Fi state, USB power policy,
+audio routing and web interface.
+Exiting also restores Wi-Fi; reconnecting to the network can take a few seconds.
+If Wi-Fi was already off, it stays off. Saved networks, passwords and pairing
+sessions are unchanged. Update app asks you to leave Low power mode first.
+
+A small unprivileged helper exists only for the active session. It restores
+Wi-Fi when the app’s control pipe closes, including after an app crash, and
+then exits. A private recovery record lets the next launch retry restoration
+if the helper itself was interrupted or the device lost power. There is no
+permanent background service. USB autosuspend uses a similarly short-lived,
+allowlisted helper for the internal `0fe6:9900` Ethernet chip only. If that chip
+needs a power-policy change, the app asks for your system password once; it is
+passed to sudo and never saved. Existing autosuspend policies remain unchanged.
+
+The launcher’s audio stream is temporarily parked on a private silent sink,
+allowing the physical sound card to idle. Other apps’ audio is not rerouted.
+Original routing is restored when the mode ends. A device with no matching USB
+chip or no active launcher stream already avoids those loads. Hot-plug remains
+available; the app never unbinds USB or changes boot rules.
+
+If the system denies Wi-Fi control, the mode
+reports an error rather than asking for or saving a password. If restoration
+fails, use the system Wi-Fi settings; the recovery record is retained for retry.
+
+The mode leaves Bluetooth, GPS power and CPU policy unchanged.
+Battery-life improvements depend on the system and workload; no runtime gain
+is promised without measurements.
+
 ## Browser client
 
 Wi-Fi access accepts the Cardputer’s system hostname and its `.local` name,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.41 — 2026-12-06
+
+- Pass 233 local and ARM64 tests. Install/open through APPLaunch; verify physical LCD transfers and actual Settings enable/disable with Wi-Fi and web restoration. Verify real PipeWire stream parking and exact routing restoration, including after a killed parent. Run the installed USB helper; no matching chip is present on the test device, so chip-specific autosuspend/restoration is verified with simulated sysfs devices. Preserve identity, conversations and history.
+
+- Add session-only Low power mode under Display & sound, with Cancel selected on the Wi-Fi/SSH/web/update warning. Keep LoRa reception, message wake, GPS and saved data active; suppress chimes without changing the saved preference.
+- Snapshot and durably journal Wi-Fi state before disabling it. Restore only Wi-Fi changed by the mode on disable/exit; a short-lived unprivileged pipe guardian also restores after app crashes. Retry interrupted recovery at next launch; do not install a background service or store credentials.
+- Apply targeted internal USB Ethernet autosuspend (`0fe6:9900`) with a transient, fixed-operation privileged helper and optional system-password prompt; restore prior policy on exit/crash. Park only launcher audio on a private silent sink and restore its original routing. Credit cz-battery-saver’s MIT implementation approach.
+- Pause the web interface without altering its saved preferences, restore it on mode disable, and reject app updates until low power mode is off. Skip dark-screen rendering and reduce UI polling without slowing radio reception or event-driven keyboard wake.
+
 ## 0.1.40 — 2026-12-06
 
 - Publish to GitHub and the Cardputer app store (submission #1378); verify both live registries list v0.1.40 with the tested package checksum.

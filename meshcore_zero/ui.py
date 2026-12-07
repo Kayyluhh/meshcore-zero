@@ -80,6 +80,8 @@ class UI:
         self.web = WebControl(self)
         from .web_ui import WebUI
         self.web_ui = WebUI(self)
+        from .low_power import LowPowerUI
+        self.low_power_ui=LowPowerUI(self)
         from .gps import GPS
         self.gps = GPS(self)
         from .map_ui import MapUI
@@ -161,7 +163,7 @@ class UI:
         """Visible model revision; idle input polling must not repaint the UI."""
         return (self.store.db.total_changes, self.screen, self.menu, self.selected,
             self.chat['id'] if self.chat else None, self.draft if include_draft else None, self.scroll,
-            self.node_query,self.node_searching,self.message_actions.render_key(),self.settings_ui.render_key(),
+            self.low_power_ui.revision(),self.node_query,self.node_searching,self.message_actions.render_key(),self.settings_ui.render_key(),
             self.toast if time.monotonic() < self.toast_until else '',
             self.update_state, self.update_message, len(self.password), self.battery,
             self.update_stage,self.update_done,self.update_total,
@@ -303,6 +305,7 @@ class UI:
         if self.screen=='web':return self.web_ui.state=='port'
         if self.screen=='identity':return self.identity_ui.state in ('input','file')
         if self.screen=='backup':return self.backup_ui.state in ('password','repeat','path')
+        if self.screen=='low_power':return self.low_power_ui.state=='password'
         if self.screen=='donate':return False
         if self.screen=='nodes':return self.node_searching
         if self.screen in ('message_actions','message_route'):return False
@@ -350,6 +353,8 @@ class UI:
                 except ValueError as exc:self.notice(str(exc))
                 self.experimental_entry=None
             return
+        if self.screen=='low_power':
+            await self.low_power_ui.key(key);return
         if self.screen=='settings':
             await self.settings_ui.key(key);return
         if self.screen=='donate':
@@ -567,7 +572,11 @@ class UI:
             self.notice('Coding rate saved · restart to apply')
         elif action == 'name':
             self.screen, self.draft = 'name', self.store.get('name', 'MeshCore Zero')
+        elif action == 'low_power':
+            self.low_power_ui.open()
         elif action == 'update':
+            if self.low_power_ui.control.active:
+                self.notice('Turn low power mode off to update');return
             self.screen = 'update'
             self.start_update('check')
         elif action == 'wake':
@@ -664,6 +673,7 @@ class UI:
         if self.startup_release:
             return self.draw_startup_update()
         if self.experimental_entry is not None:return self.draw_experimental_frequency()
+        if self.screen=='low_power':return self.low_power_ui.draw()
         if self.screen=='settings':return self.settings_ui.draw()
         if self.screen=='donate':
             from .donations import draw
