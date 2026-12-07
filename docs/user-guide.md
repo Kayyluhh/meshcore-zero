@@ -295,7 +295,9 @@ hostname URL; if your network/browser cannot resolve `.local`, use the IP addres
 instead. Hostname and IP browser sessions each need pairing. This uses the
 system’s existing DNS/mDNS setup; it does not rename the device or install a DNS service.
 
-The top toolbar centers **MeshCore Zero** and contains **Channels**, **Nodes**,
+The top toolbar centers **MeshCore Zero**, with the node name and plain radio
+status separated by a dash underneath. The right-hand navigation group contains
+**Channels**, **Nodes**,
 **Signal**, **Map**, **Add Channel**, and **Sign out** (when paired). The sidebar
 lists conversations, with different symbols for Public, hashtags, private
 channels and DMs.
@@ -304,9 +306,19 @@ Each message has a small inline **Reply** arrow at the end of its text: it inser
 draft, without quoting the original message or sending. Edit the draft and press
 Send when ready; normal radio byte limits still apply.
 
-Message dates/times are muted beside the brighter sender name. The following
+Message sender names and muted dates/times appear above the message text. The following
 hop count uses recorded incoming routes or an outgoing message’s observed echo;
 it is not delivery confirmation. **— hops** means no usable route was recorded.
+
+Click an incoming message’s sender name to open a **private/direct message**.
+A channel sender with exactly one discovered chat-node name match opens directly;
+multiple exact matches show a public-key recipient picker. Unknown names offer
+Search Nodes instead of guessing a recipient. Channel display names are not
+verified identities, so check the intended contact. Clicking a sender in an
+existing DM uses that conversation’s known public key even if its name changed.
+Outgoing names are not links. Opening a DM never sends automatically, and each
+conversation keeps its own draft. DM sends use the existing encrypted direct
+message path and wait for an acknowledgement; delivery status updates in history.
 
 **Add Channel** opens a dialog with **Hashtag** selected and `#` prefilled.
 Extra leading hashtags are normalized. **Private** takes a channel name and a
@@ -319,6 +331,9 @@ Open a channel and select **Leave channel**. The confirmation defaults to
 **Cancel** and explains that leaving removes its saved history on this device.
 Other channels remain joined. The app refuses to leave while a send is active;
 DMs do not show this action.
+
+The desktop map uses a wider landscape canvas; narrow screens retain a square
+map. Zoom, panning and node selection use the same geographic scale.
 
 On **Map**, choose **Use device GPS** to center on a fresh fix from the
 Cardputer’s onboard/CAP receiver through GPSD or UART. This does not use your

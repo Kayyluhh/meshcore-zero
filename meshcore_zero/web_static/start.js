@@ -11,7 +11,7 @@ async function loadPanel() {
   try { await panel.load(); }
   catch (error) { if (panels[view] === panel) $('notice').textContent = error.message; }
 }
-for (const button of document.querySelectorAll('#views button')) button.onclick = () => {
+for (const button of document.querySelectorAll('#views button[data-view]')) button.onclick = () => {
   leaveView();
   view = button.dataset.view;
   signalShown = mapShown = '';

@@ -3,6 +3,7 @@
 let mapData = null, mapZoom = null, mapPan = [0, 0], mapPicked = '', mapShown = '';
 let mapMode = 'auto';
 const MAP_SIZE = 600;
+let mapWidth = MAP_SIZE;
 
 function kilometres(from, to) {
   const rad = Math.PI / 180, a = from[0] * rad, b = to[0] * rad, d = ((to[1] - from[1] + 540) % 360 - 180) * rad;
@@ -38,13 +39,15 @@ function symbol(type, x, y, stale) {
 }
 function drawMap() {
   const plot = $('map-plot'), centre = mapCentre();
+  mapWidth = window.matchMedia('(min-width:900px)').matches ? 1100 : MAP_SIZE;
+  plot.setAttribute('viewBox', `0 0 ${mapWidth} ${MAP_SIZE}`);
   if (!centre) { plot.replaceChildren(); $('map-detail').textContent = 'No nodes have shared a location yet.'; return; }
   const places = mapData.nodes.map(node => ({node, at: project(centre, [node.lat, node.lon])}));
   const spans = places.map(p => Math.hypot(...p.at)).sort((a, b) => a - b);
   // Fit most nodes; one distant or mistaken position should not flatten the rest.
   const fit = niceScale(Math.max(0.5, spans[Math.floor((spans.length - 1) * 0.6)] || 5) * 1.1);
   const radius = mapZoom || fit, scale = (MAP_SIZE / 2 - 24) / radius;
-  const px = at => [MAP_SIZE / 2 + at[0] * scale + mapPan[0], MAP_SIZE / 2 + at[1] * scale + mapPan[1]];
+  const px = at => [mapWidth / 2 + at[0] * scale + mapPan[0], MAP_SIZE / 2 + at[1] * scale + mapPan[1]];
   const origin = px([0, 0]), parts = [];
   for (const share of [1 / 4, 1 / 2, 3 / 4, 1]) {
     parts.push(svg('circle', {cx: origin[0], cy: origin[1], r: radius * share * scale, class: 'grid'}));
@@ -52,17 +55,17 @@ function drawMap() {
   }
   if (mapData.centre) parts.push(svg('path', {d: `M${origin[0] - 8} ${origin[1]}h16M${origin[0]} ${origin[1] - 8}v16`, class: 'you'}),
     svg('text', {x: origin[0] + 10, y: origin[1] + 16}, 'You'));
-  parts.push(svg('text', {x: MAP_SIZE / 2, y: 14, 'text-anchor': 'middle', class: 'strong'}, 'N'));
+  parts.push(svg('text', {x: mapWidth / 2, y: 14, 'text-anchor': 'middle', class: 'strong'}, 'N'));
   const labels = [];
   let hidden = 0;
   for (const {node, at} of places) {
     const [x, y] = px(at);
-    if (x < -10 || y < -10 || x > MAP_SIZE + 10 || y > MAP_SIZE + 10) { hidden++; continue; }
+    if (x < -10 || y < -10 || x > mapWidth + 10 || y > MAP_SIZE + 10) { hidden++; continue; }
     const group = svg('g', {tabindex: 0, role: 'button', 'aria-label': node.name + ', ' + kindOf(node.type), class: 'place' + (node.key === mapPicked ? ' picked' : '')});
     group.append(svg('circle', {cx: x, cy: y, r: 14, class: 'hit'}), symbol(node.type, x, y, node.stale));
     if (node.key === mapPicked || !labels.some(l => Math.abs(l[0] - x) < 110 && Math.abs(l[1] - y) < 16)) {
       labels.push([x, y]);
-      const right = x > MAP_SIZE - 120;
+      const right = x > mapWidth - 120;
       group.append(svg('text', {x: x + (right ? -18 : 18), y: y + 4, 'text-anchor': right ? 'end' : 'start'}, node.name.length > 20 ? node.name.slice(0, 19) + '…' : node.name));
     }
     const pick = () => { mapPicked = node.key; drawMap(); };
@@ -99,7 +102,7 @@ function buildMap() {
   plot.onpointerdown = event => { drag = {at: [event.clientX, event.clientY], pan: mapPan, moved: false}; };
   plot.onpointermove = event => {
     if (!drag || !event.buttons) { drag = null; return; }
-    const ratio = MAP_SIZE / plot.getBoundingClientRect().width, dx = (event.clientX - drag.at[0]) * ratio, dy = (event.clientY - drag.at[1]) * ratio;
+    const ratio = mapWidth / plot.getBoundingClientRect().width, dx = (event.clientX - drag.at[0]) * ratio, dy = (event.clientY - drag.at[1]) * ratio;
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
     if (!drag.moved) plot.setPointerCapture(event.pointerId);
     drag.moved = true;
@@ -133,3 +136,5 @@ async function loadMap() {
   $('map-source').textContent = mapMode === 'gps' && !data.centre ? data.source + ' · waiting for a fresh fix on the Cardputer (not this browser). Broadcasting stays unchanged.' : data.centre ? `Your position: ${data.source}. It is shown only here and is not broadcast by this page.` : 'Set your position to see distances. It is saved on the device and is not broadcast.';
   drawMap();
 }
+
+window.addEventListener('resize', () => { if (view === 'map' && mapData && $('map-plot')) drawMap(); });

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.43 — 2026-12-06
+
+- Pass 241 local and ARM64 tests. Verify paired desktop/phone layouts, sender-to-DM navigation, separate draft retention and simulated private replies in the browser. Install/open through APPLaunch; verify physical LCD transfers, hostname-served asset integrity and sender-action pairing protection. Preserve identity, channels and history; no private-message radio tests are transmitted.
+
+- Widen the desktop web map with an undistorted landscape view, retaining square phone layout and matching pan/zoom coordinates.
+- Group Add Channel with the right-hand navigation tabs. Remove the Node: prefix and render radio status as plain text after the node name, separated by a dash. Move sender/timestamp/hops above message text.
+- Add clickable incoming sender names for private messages: use known keys for existing DMs, exact unique discovered chat-node matches for channel senders, and a public-key picker or Nodes search for ambiguous/unknown names. Never guess from partial names or send merely by opening a DM.
+- Verify incoming DMs appear in browser history and web sends use the encrypted direct-message backend with acknowledgement tracking.
+
 ## 0.1.42 — 2026-12-06
 
 - Pass 238 local and ARM64 tests. Verify desktop/phone layouts, inline replies and all join dialog types with disposable browser data. Install/open through APPLaunch; verify physical LCD transfers, hostname-served asset integrity and pairing enforcement for new channel/GPS actions. Preserve real identity, channels and history; no real channel mutations or location broadcasts are used for testing.

@@ -2,7 +2,9 @@
 let leavingChat = null;
 function closeChannelDialogs() {
   $('channel-key').value = ''; $('channel').value = '#'; leavingChat = null;
-  $('channel-dialog').close(); $('leave-dialog').close();
+  $('channel-dialog').close(); $('leave-dialog').close(); $('dm-dialog').close();
+  $('dm-candidates').replaceChildren(); $('dm-hint').textContent = $('dm-error').textContent = '';
+  dmRequest = null;
   $('join-error').textContent = $('leave-error').textContent = '';
   $('leave-title').textContent = 'Leave channel?';
 }
@@ -60,4 +62,40 @@ $('leave-form').onsubmit = async event => {
     await refresh();
   } catch (error) { $('leave-error').textContent = error.message; }
   finally { $('leave-confirm').disabled = false; }
+};
+
+let dmRequest = null;
+async function openSenderDM(message) {
+  const chat = selected;
+  try {
+    const result = await api('/api/message-dm', {chat, message});
+    if (selected !== chat || view !== 'chat') return;
+    if (result.chat) { open(result.chat); return; }
+    dmRequest = {chat, message, name:result.name};
+    $('dm-title').textContent = 'Private message ' + result.name;
+    $('dm-error').textContent = '';
+    $('dm-hint').textContent = result.candidates.length
+      ? 'More than one chat node has this display name. Choose the intended recipient by public key. Channel display names are not verified identities.'
+      : 'No exact matching chat node has been discovered. Search Nodes to select the intended recipient. Channel display names are not verified identities.';
+    $('dm-candidates').replaceChildren(...result.candidates.map(node => {
+      const button = element('button','dm-candidate'); button.type = 'button';
+      button.append(element('strong','',node.name), element('code','fingerprint',node.key));
+      button.onclick = async () => {
+        try {
+          const reply = await api('/api/message-dm', {chat, message, key:node.key});
+          closeChannelDialogs(); open(reply.chat);
+        } catch (error) { $('dm-error').textContent = error.message; }
+      };
+      return button;
+    }));
+    $('dm-dialog').showModal(); $('dm-cancel').focus();
+  } catch (error) { $('notice').textContent = error.message; }
+}
+$('dm-cancel').onclick = () => closeChannelDialogs();
+$('dm-search').onclick = async () => {
+  const name = dmRequest?.name || ''; closeChannelDialogs();
+  leaveView(); view = 'nodes'; $('title').textContent = 'Nodes'; $('compose').hidden = true;
+  if (state) draw();
+  try { await loadNodes(); if ($('node-search')) { $('node-search').value = name; filterNodes(); $('node-search').focus(); } }
+  catch (error) { $('notice').textContent = error.message; }
 };

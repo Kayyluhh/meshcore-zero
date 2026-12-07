@@ -306,6 +306,15 @@ class WebServer:
     async def post(self, path, body):
         if path == '/api/repeater':
             return 202, self.repeaters.start(body)
+        if path == '/api/message-dm':
+            chat=self.chat(body);name,candidates=self.message_recipient(chat,body.get('message'))
+            chosen=body.get('key')
+            if chosen is None and len(candidates)==1:chosen=candidates[0]['key']
+            if chosen is not None:
+                target=next((n for n in candidates if n['key']==chosen),None)
+                if not target:raise ValueError('Select one of the matching chat nodes')
+                return 200, {'chat':self.store.dm(target['key'],target['name'])}
+            return 200, {'name':name,'candidates':candidates}
         if path == '/api/reply':
             chat = self.chat(body)
             mid = body.get('message')
@@ -379,6 +388,24 @@ class WebServer:
                 raise HTTPError(404, 'This node cannot receive direct messages')
             return 200, {'chat': self.store.dm(node['public_key'], node['name'])}
         raise HTTPError(404, 'Not found')
+
+    def message_recipient(self, chat, mid):
+        row=self.store.db.execute('SELECT sender,status FROM messages WHERE id=? AND chat=?',(mid,chat['id'])).fetchone() if type(mid) is int else None
+        if not row:raise HTTPError(404,'Message not found')
+        if row['status']!='received':raise ValueError('Choose an incoming message sender')
+        if chat['kind']=='dm':return row['sender'],[{'key':chat['id'],'name':chat['name']}]
+        # Channel names are shared-key text, not a cryptographic sender identity.
+        # Exact, normalized matches only; never guess using a prefix/fuzzy match.
+        def name(value):return unicodedata.normalize('NFC',value).strip()
+        candidates=[];own=None
+        engine=self.ui.backend.engine
+        if engine and callable(getattr(engine,'get_public_key',None)):own=engine.get_public_key().hex()
+        for node in self.ui.nodes():
+            key=node.get('public_key')
+            if (node.get('adv_type')==CHAT_NODE and isinstance(key,str) and re.fullmatch('[0-9a-fA-F]{64}',key)
+                and key!=own and name(node.get('name',''))==name(row['sender'])):
+                candidates.append({'key':key,'name':node.get('name') or key[:8]})
+        return row['sender'],candidates
 
     async def send(self, chat, text):
         if not isinstance(text, str) or not text.strip():

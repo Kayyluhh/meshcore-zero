@@ -105,13 +105,19 @@ function drawMessages() {
     };
     line.append(document.createTextNode(' '), reply);
     const meta = element('div', 'message-meta');
-    const author = element('strong', 'message-author', message.sender);
+    const author = element(message.outgoing ? 'strong' : 'button', 'message-author', message.sender);
+    if (!message.outgoing) {
+      author.type = 'button'; author.title = 'Open private message';
+      author.setAttribute('aria-label','Private message ' + message.sender);
+      author.onclick = () => openSenderDM(message.id);
+    }
     const hops = message.hops == null ? '— hops' : message.hops + ' hops';
     const stamp = element('span', 'message-stamp', time(message.timestamp) + ' · ' + hops);
     stamp.title = message.outgoing ? 'Observed echo hops, not delivery confirmation' : 'Observed relay hops; — means route not recorded';
     meta.append(author, stamp);
     if (bad) meta.append(element('span', 'bad', message.status));
-    bubble.append(line, meta);
+    else if (message.outgoing && current()?.kind === 'dm') meta.append(element('span','message-stamp',message.status === 'delivered' ? 'Delivered' : message.status === 'sending' ? 'Sending…' : message.status));
+    bubble.append(meta, line);
     return bubble;
   }));
   if (!state.history.length) box.append(element('p', 'empty', 'No messages yet.'));
@@ -126,17 +132,17 @@ function drawCount() {
   $('send').disabled = busy || !state.online || left < 0 || !$('text').value.trim();
 }
 function draw() {
-  $('name').textContent = 'Node: ' + state.name;
+  $('name').textContent = state.name;
   $('logout').hidden = !state.paired;
   $('radio').textContent = state.online ? state.radio : (state.error || state.radio);
   $('radio').className = state.online ? '' : 'off';
   drawChats();
-  for (const button of document.querySelectorAll('#views button')) button.setAttribute('aria-pressed', String(button.dataset.view === (view === 'repeater' ? 'nodes' : view)));
+  for (const button of document.querySelectorAll('#views button[data-view]')) button.setAttribute('aria-pressed', String(button.dataset.view === (view === 'repeater' ? 'nodes' : view)));
   $('leave-channel').hidden = view !== 'chat' || current()?.kind !== 'channel';
   if (view !== 'chat') return;
   const chat = current();
   $('compose').hidden = !chat;
-  if (chat) { $('title').textContent = chat.name; drawMessages(); drawCount(); }
+  if (chat) { $('title').textContent = chat.name; $('title').title = chat.kind === 'dm' ? 'Private message · ' + chat.id : ''; drawMessages(); drawCount(); }
   else { $('title').textContent = selected ? 'Conversation removed' : 'Choose a conversation'; $('content').replaceChildren(element('p','empty','Select a conversation or add a channel to get started.')); }
 }
 async function refresh() {

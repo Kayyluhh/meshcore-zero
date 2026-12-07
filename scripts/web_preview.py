@@ -87,7 +87,7 @@ async def main():
         store = Store(directory)
         try:
             store.join('#meshcore')
-            store.add('public', 'Alex', 'Anyone out on the mesh today?', unread=True,route=json.dumps({'kind':'flood','size':2,'hops':['aabb','ccdd'],'rssi':-95,'snr':4.5}))
+            store.add('public', 'Mom', 'Anyone out on the mesh today?', unread=True,route=json.dumps({'kind':'flood','size':2,'hops':['aabb','ccdd'],'rssi':-95,'snr':4.5}))
             store.add('public','Zero-demo','Heading to the hill this afternoon.',status='sent')
             store.add('#meshcore', 'Sam', '<b>Markup must show as text</b>')
             with store.db:

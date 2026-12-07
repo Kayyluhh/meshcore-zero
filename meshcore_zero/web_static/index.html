@@ -18,9 +18,8 @@
   </form>
 </section>
 <header id="toolbar">
-  <nav id="views" aria-label="Views"><button data-view="chat" type="button">Channels</button><button data-view="nodes" type="button">Nodes</button><button data-view="signal" type="button">Signal</button><button data-view="map" type="button">Map</button></nav>
-  <div class="brand"><h1>MeshCore Zero</h1><small id="name">Connecting…</small></div>
-  <div class="toolbar-actions"><button id="add-channel" type="button">+ Add Channel</button><button id="logout" type="button" hidden>Sign out</button><span id="radio" role="status">Connecting…</span></div>
+  <div class="brand"><h1>MeshCore Zero</h1><small class="node-line"><span id="name">Connecting…</span><span aria-hidden="true"> - </span><span id="radio" role="status">Connecting…</span></small></div>
+  <nav id="views" aria-label="Views"><button data-view="chat" type="button">Channels</button><button data-view="nodes" type="button">Nodes</button><button data-view="signal" type="button">Signal</button><button data-view="map" type="button">Map</button><button id="add-channel" type="button">+ Add Channel</button><button id="logout" type="button" hidden>Sign out</button></nav>
 </header>
 <aside>
   <h2 class="sidebar-title">Conversations</h2>
@@ -52,6 +51,14 @@
     <p id="leave-error" role="alert"></p>
     <div class="dialog-actions"><button id="leave-cancel" type="button" class="plain" autofocus>Cancel</button><button id="leave-confirm" class="danger">Leave channel</button></div>
   </form>
+</dialog>
+<dialog id="dm-dialog" aria-labelledby="dm-title">
+  <div class="dm-dialog-content">
+    <h2 id="dm-title">Private message</h2><p id="dm-hint"></p>
+    <div id="dm-candidates"></div>
+    <div class="dialog-actions"><button id="dm-cancel" type="button" class="plain" autofocus>Cancel</button><button id="dm-search" type="button">Search Nodes</button></div>
+    <p id="dm-error" role="alert"></p>
+  </div>
 </dialog>
 <script src="/app.js"></script>
 <script src="/signal.js"></script>
