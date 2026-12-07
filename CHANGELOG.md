@@ -2,6 +2,8 @@
 
 ## 0.1.43 — 2026-12-06
 
+- Publish to GitHub and the Cardputer app store (submission #1383), including the v0.1.42 web improvements; verify both live registries list v0.1.43 with the tested package checksum.
+
 - Pass 241 local and ARM64 tests. Verify paired desktop/phone layouts, sender-to-DM navigation, separate draft retention and simulated private replies in the browser. Install/open through APPLaunch; verify physical LCD transfers, hostname-served asset integrity and sender-action pairing protection. Preserve identity, channels and history; no private-message radio tests are transmitted.
 
 - Widen the desktop web map with an undistorted landscape view, retaining square phone layout and matching pan/zoom coordinates.
