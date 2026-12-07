@@ -15,13 +15,19 @@ function openRepeater(node) {
   };
   const password = element('input'); password.type = 'password'; password.autocomplete = 'off';
   password.placeholder = 'Repeater password'; password.setAttribute('aria-label', 'Repeater password');
-  const saved = element('input'); saved.type = 'checkbox';
+  const saved = element('input'); saved.id='repeater-use-saved'; saved.type = 'checkbox'; saved.checked = !!node.saved_password; saved.disabled = !node.saved_password;
+  const save = element('input'); save.id='repeater-save'; save.type = 'checkbox';
+  const saveLabel = element('label', '', 'Save password on this device after successful status'); saveLabel.prepend(save);
+  const forget = element('button','plain','Forget saved password'); forget.id='repeater-forget'; forget.type = 'button'; forget.hidden = !node.saved_password;
+  forget.onclick = () => { if (confirm('Forget the password saved for this repeater?')) requestRepeater({action:'forget',confirm:true}); };
+  saved.onchange = () => { password.disabled=saved.checked; save.disabled=saved.checked; if (saved.checked) { save.checked=false; password.value=''; } };
+  saved.onchange();
   const savedLabel = element('label', '', 'Use password saved on device'); savedLabel.prepend(saved);
   const status = element('button', '', 'Request status'); status.type = 'submit';
   const form = element('form', 'inline'); form.append(password, status);
   form.onsubmit = event => {
     event.preventDefault(); const secret = password.value; password.value = '';
-    requestRepeater({action: 'status', password: secret, use_saved: saved.checked});
+    requestRepeater({action: 'status', password: secret, use_saved: saved.checked, save_password: save.checked && !saved.checked});
   };
   const progress = element('p'); progress.id = 'repeater-progress'; progress.setAttribute('role', 'status');
   const summary = element('div', 'tiles'); summary.id = 'repeater-summary';
@@ -47,7 +53,7 @@ function openRepeater(node) {
     const group = element('div', 'setting'); group.append(element('h3', '', label), element('p', 'empty', hint));
     row.append(input, read, apply); group.append(row); settings.append(group);
   });
-  $('content').append(back, element('p', 'empty', 'Requests transmit over LoRa. Status authenticates this repeater for management; telemetry availability depends on its firmware and permissions.'), form, savedLabel, progress, summary,
+  $('content').append(back, element('p', 'empty', 'Requests transmit over LoRa. Status authenticates this repeater for management; telemetry availability depends on its firmware and permissions.'), form, savedLabel, saveLabel, forget, progress, summary,
     element('h3', '', 'Status / stats'), stats, telemetry, telemetryData, settings);
 }
 async function requestRepeater(body) {
@@ -65,7 +71,12 @@ async function requestRepeater(body) {
       if (result.state === 'busy') continue;
       if (result.state === 'error') throw new Error(result.error);
       progress.textContent = 'Received ' + time(result.received_at);
+      if (result.action === 'forget') {
+        repeater.saved_password=false; openRepeater(repeater); break;
+      }
       if (result.action === 'status') {
+        if (body.save_password) { repeater.saved_password=true; $('repeater-use-saved').disabled=false; $('repeater-use-saved').checked=true; $('repeater-use-saved').onchange(); $('repeater-forget').hidden=false; progress.textContent += ' · password saved on device'; }
+
         $('repeater-summary').replaceChildren(...result.summary.map(([label, value]) => {
           const tile = element('div', 'tile'); tile.append(element('small', '', label), element('strong', '', value)); return tile;
         }));

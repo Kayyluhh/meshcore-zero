@@ -269,7 +269,9 @@ class WebServer:
 
     def nodes(self):
         fields = ('public_key', 'name', 'adv_type', 'map_heard_at', 'map_rssi', 'map_snr')
-        return [{k: n.get(k) for k in fields} for n in self.ui.nodes()]
+        exists=self.store.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='repeater_passwords'").fetchone()
+        saved={r[0] for r in self.store.db.execute('SELECT public_key FROM repeater_passwords')} if exists else set()
+        return [{**{k:n.get(k) for k in fields},'saved_password':n.get('public_key') in saved} for n in self.ui.nodes()]
 
     def map(self,mode='auto'):
         if mode not in ('auto','gps','manual'):raise ValueError('Unknown map centre mode')
@@ -381,6 +383,9 @@ class WebServer:
             point = manual_position(text)
             self.store.set('map_position', f'{point[0]:.6f},{point[1]:.6f}' if point else '')
             return 200, {}
+        if path == '/api/contact':
+            key=self.ui.backend.ensure_contact(body.get('key'),body.get('name'))
+            return 200, {'chat':self.store.dm(key,body['name'].strip())}
         if path == '/api/dm':
             key = body.get('key')
             node = next((n for n in self.ui.nodes() if n['public_key'] == key), None)
@@ -400,7 +405,10 @@ class WebServer:
         candidates=[];own=None
         engine=self.ui.backend.engine
         if engine and callable(getattr(engine,'get_public_key',None)):own=engine.get_public_key().hex()
-        for node in self.ui.nodes():
+        nodes={n['public_key']:n for n in self.ui.nodes()}
+        for saved in self.store.db.execute("SELECT id,name FROM chats WHERE kind='dm'"):
+            nodes.setdefault(saved['id'],{'public_key':saved['id'],'name':saved['name'],'adv_type':CHAT_NODE})
+        for node in nodes.values():
             key=node.get('public_key')
             if (node.get('adv_type')==CHAT_NODE and isinstance(key,str) and re.fullmatch('[0-9a-fA-F]{64}',key)
                 and key!=own and name(node.get('name',''))==name(row['sender'])):

@@ -253,6 +253,28 @@ class Backend:
             self.message_received()
         self.engine.sync_next_message()
 
+    def ensure_contact(self, key, name):
+        """Restore a known DM key without replacing learned routing information."""
+        if not self.engine or not self.engine.is_running:
+            raise ValueError('Radio offline · contact not added')
+        import re
+        from nacl.bindings import crypto_core_ed25519_is_valid_point
+        from openhop_core.companion.models import Contact
+        if not isinstance(key,str) or not re.fullmatch('[0-9a-fA-F]{64}',key):
+            raise ValueError('Use the full 64-character public key')
+        public=bytes.fromhex(key)
+        if not crypto_core_ed25519_is_valid_point(public):raise ValueError('Invalid public key')
+        if public==self.engine.get_public_key():raise ValueError('That is this device’s public key')
+        if not isinstance(name,str) or not name.strip() or len(name.strip().encode())>31 or any(ord(c)<32 for c in name):
+            raise ValueError('Use a name of 1–31 UTF-8 bytes')
+        contact=self.engine.get_contact_by_key(public)
+        if contact:
+            if contact.adv_type!=1:raise ValueError('This node cannot receive direct messages')
+        elif not self.engine.add_update_contact(Contact(public_key=public,name=name.strip(),adv_type=1)):
+            raise ValueError('Contact list full · contact not added')
+        self.persist_contacts()
+        return key.lower()
+
     async def send(self, chat, text):
         if not self.engine or not self.engine.is_running:
             raise ValueError('Radio offline · message not sent')
@@ -277,6 +299,8 @@ class Backend:
                     else:ok = await self.engine.send_channel_message(self.channels[chat['id']], text)
                     state = 'sent' if ok else 'failed'
                 else:
+                    if not self.engine.get_contact_by_key(bytes.fromhex(chat['id'])):
+                        self.ensure_contact(chat['id'],chat['name'])
                     result = await self.engine.send_text_message(bytes.fromhex(chat['id']), text, wait_for_ack=True)
                     state = 'delivered' if result.success else 'unconfirmed'
                 self.store.status(mid, state)

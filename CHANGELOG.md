@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.44 — 2026-12-07
+
+- Add optional encrypted repeater password saving and confirmed forgetting in the browser client; save only after a successful status request and share saved passwords with the device UI.
+- Add browser node sorting by type/name/last heard and filtering by node type, with saved repeaters first.
+- Use accessible icon buttons for the compact mobile toolbar, retaining desktop text labels.
+- Add public-key contact entry from browser Nodes and sender dialogs; include existing DM contacts when matching channel senders and restore missing radio contacts from known DM keys without replacing learned routes.
+- Pass 244 local and ARM64 tests, build/install through APPLaunch, verify physical LCD SPI transfers, and preserve device identity, conversations and history.
+- Document DM key exchange requirements and unconfirmed-delivery limitations; physical interoperability with an older bot remains unverified.
+
 ## 0.1.43 — 2026-12-06
 
 - Publish to GitHub and the Cardputer app store (submission #1383), including the v0.1.42 web improvements; verify both live registries list v0.1.43 with the tested package checksum.

@@ -310,10 +310,22 @@ Message sender names and muted dates/times appear above the message text. The fo
 hop count uses recorded incoming routes or an outgoing message’s observed echo;
 it is not delivery confirmation. **— hops** means no usable route was recorded.
 
+In **Nodes**, sort by last heard, name or node type, or filter to people,
+repeaters, rooms or sensors. Repeaters with saved passwords stay first.
+The mobile toolbar uses icon buttons with accessible labels.
+
+Use **Add contact** to enter a chat node’s name and full 64-character public key.
+Verify the key with the recipient. Adding a contact opens a DM but sends nothing.
+A missing radio contact is restored from a known DM key before sending, without
+replacing a learned route. Both devices need the other device’s identity for
+ordinary encrypted DMs; a channel display name alone does not provide that key.
+If a DM remains unconfirmed, check the recipient’s contacts, firmware and radio
+settings; it does not prove delivery or failure.
+
 Click an incoming message’s sender name to open a **private/direct message**.
 A channel sender with exactly one discovered chat-node name match opens directly;
 multiple exact matches show a public-key recipient picker. Unknown names offer
-Search Nodes instead of guessing a recipient. Channel display names are not
+Search Nodes or public-key contact entry instead of guessing a recipient. Channel display names are not
 verified identities, so check the intended contact. Clicking a sender in an
 existing DM uses that conversation’s known public key even if its name changed.
 Outgoing names are not links. Opening a DM never sends automatically, and each
@@ -539,3 +551,10 @@ diagnosis of every freeze. Never post your identity database or private keys in
 an issue.
 
 [Back to guide contents](#meshcore-zero-user-guide)
+
+In the browser repeater status form, choose **Save password on this device after
+successful status** to store it encrypted alongside passwords saved by the
+Cardputer UI. Saving is optional and happens only after a successful reply.
+Use **Forget saved password** to remove it; the password is never returned to
+the browser. Wi-Fi browser access uses HTTP, so only enter passwords on a
+trusted network or through an SSH tunnel.

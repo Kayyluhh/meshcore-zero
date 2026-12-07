@@ -4,7 +4,7 @@ function closeChannelDialogs() {
   $('channel-key').value = ''; $('channel').value = '#'; leavingChat = null;
   $('channel-dialog').close(); $('leave-dialog').close(); $('dm-dialog').close();
   $('dm-candidates').replaceChildren(); $('dm-hint').textContent = $('dm-error').textContent = '';
-  dmRequest = null;
+  dmRequest = null; $('contact-key').value = $('contact-name').value = '';
   $('join-error').textContent = $('leave-error').textContent = '';
   $('leave-title').textContent = 'Leave channel?';
 }
@@ -74,9 +74,10 @@ async function openSenderDM(message) {
     dmRequest = {chat, message, name:result.name};
     $('dm-title').textContent = 'Private message ' + result.name;
     $('dm-error').textContent = '';
+    $('contact-name').value=result.name; $('contact-key').value='';
     $('dm-hint').textContent = result.candidates.length
       ? 'More than one chat node has this display name. Choose the intended recipient by public key. Channel display names are not verified identities.'
-      : 'No exact matching chat node has been discovered. Search Nodes to select the intended recipient. Channel display names are not verified identities.';
+      : 'No exact matching chat node has been discovered. Search Nodes or add the recipient using their full public key. Channel display names are not verified identities.';
     $('dm-candidates').replaceChildren(...result.candidates.map(node => {
       const button = element('button','dm-candidate'); button.type = 'button';
       button.append(element('strong','',node.name), element('code','fingerprint',node.key));
@@ -98,4 +99,19 @@ $('dm-search').onclick = async () => {
   if (state) draw();
   try { await loadNodes(); if ($('node-search')) { $('node-search').value = name; filterNodes(); $('node-search').focus(); } }
   catch (error) { $('notice').textContent = error.message; }
+};
+
+function addContact(name='') {
+  dmRequest=null; $('dm-title').textContent='Add contact';
+  $('dm-hint').textContent='Use a public key from the intended chat node.';
+  $('dm-candidates').replaceChildren(); $('dm-error').textContent='';
+  $('contact-name').value=name; $('contact-key').value='';
+  $('dm-dialog').showModal(); $('contact-name').focus();
+}
+$('contact-form').onsubmit=async event=>{
+  event.preventDefault();
+  try {
+    const result=await api('/api/contact',{name:$('contact-name').value,key:$('contact-key').value.trim()});
+    closeChannelDialogs(); open(result.chat);
+  } catch(error) { $('dm-error').textContent=error.message; }
 };

@@ -142,7 +142,7 @@ choice, off by default; it is not enabled automatically on the next launch.
 | **Map and GPS** | See advertised node positions on an offline radar; share local GPSD or use direct GPS/UART or a manual centre; optionally broadcast fresh fixes |
 | **Regional presets** | Automatically detect either supported CAP; choose community presets including Scotland, Slovakia, Hungary, and experimental Japan |
 | **Identity and backups** | Import/export firmware-compatible identities; create and restore password-encrypted full backups |
-| **Browser client** | Compact chat with inline replies, observed hops and sender-to-DM navigation; channel dialogs, repeater tools, signal charts and a wide desktop map with device GPS centering; off by default |
+| **Browser client** | Compact chat with inline replies, observed hops and sender-to-DM navigation; public-key contact entry, node type sorting/filtering, encrypted repeater password saving, mobile toolbar icons, channel dialogs, repeater tools, signal charts and a wide desktop map with device GPS centering; off by default |
 | **Everyday convenience** | Battery icon or percentage, message chimes, adjustable auto-dim, startup update checks, and in-app update progress |
 
 ### Settings at a glance

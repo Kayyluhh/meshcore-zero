@@ -37,7 +37,16 @@ class WebRepeater:
     def start(self, body):
         key = self.node(body.get('key'))['public_key']
         action = body.get('action')
-        if action not in ('status', 'telemetry', 'read', 'write'):raise ValueError('Unknown repeater action')
+        if action not in ('status', 'telemetry', 'read', 'write', 'forget'):raise ValueError('Unknown repeater action')
+        if self.task and not self.task.done():raise ValueError('Radio busy · try again in a moment')
+        if action=='forget':
+            if body.get('confirm') is not True:raise ValueError('Confirm forgetting the saved password')
+            self.ui.repeater_passwords.forget(key)
+            self.sequence+=1
+            self.result={'state':'done','key':key,'action':action,'job':self.sequence,'received_at':time.time()}
+            self.authorized.pop(key,None)
+            return {'state':'done','job':self.sequence}
+        if type(body.get('save_password',False)) is not bool:raise ValueError('Invalid password saving choice')
         backend = self.ui.backend
         if self.task and not self.task.done() or backend.send_lock.locked():raise ValueError('Radio busy · try again in a moment')
         if not backend.engine or not backend.engine.is_running:raise ValueError('Radio offline')
@@ -64,6 +73,7 @@ class WebRepeater:
             try:
                 if action == 'status':
                     stats, clock = await request_status(backend, key, password)
+                    if body.get('save_password') is True:self.ui.repeater_passwords.save(key,password)
                     self.authorized = {key: time.monotonic() + 600}
                     data = {'summary': status_lines(stats, clock), 'stats': public_values(stats), 'clock': clock}
                 elif action == 'telemetry':

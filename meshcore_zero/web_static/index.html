@@ -56,6 +56,12 @@
   <div class="dm-dialog-content">
     <h2 id="dm-title">Private message</h2><p id="dm-hint"></p>
     <div id="dm-candidates"></div>
+    <form id="contact-form">
+      <label for="contact-name">Contact name</label><input id="contact-name" required maxlength="31" autocomplete="off">
+      <label for="contact-key">Full public key</label><input id="contact-key" required pattern="[0-9a-fA-F]{64}" maxlength="64" autocomplete="off" spellcheck="false">
+      <p class="empty">Ask the recipient for their public key. Verify it before adding; adding a contact sends no message.</p>
+      <button type="submit">Add contact / open DM</button>
+    </form>
     <div class="dialog-actions"><button id="dm-cancel" type="button" class="plain" autofocus>Cancel</button><button id="dm-search" type="button">Search Nodes</button></div>
     <p id="dm-error" role="alert"></p>
   </div>

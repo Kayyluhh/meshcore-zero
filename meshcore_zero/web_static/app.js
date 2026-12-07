@@ -185,16 +185,27 @@ async function loadNodes() {
     const search = element('input'), list = element('div');
     search.id = 'node-search'; search.placeholder = 'Search nodes'; search.setAttribute('aria-label', 'Search nodes');
     list.id = 'node-list';
+    const sort = element('select'); sort.id='node-sort'; sort.setAttribute('aria-label','Sort nodes');
+    for (const [value,label] of [['heard','Last heard'],['type','Node type'],['name','Name']]) { const option=element('option','',label); option.value=value; sort.append(option); }
+    sort.onchange=()=>loadNodes().catch(error=>{$('notice').textContent=error.message;});
+    const types=element('select'); types.id='node-type'; types.setAttribute('aria-label','Filter node type');
+    for (const [value,label] of [['all','All types'],['1','People'],['2','Repeaters'],['3','Rooms'],['4','Sensors']]) { const option=element('option','',label); option.value=value; types.append(option); }
+    types.onchange=filterNodes;
+    const add=element('button','plain','Add contact'); add.onclick=()=>addContact();
+    const bar=element('div','bar'); bar.append(search,sort,types,add);
     search.oninput = () => filterNodes();
-    $('content').replaceChildren(search, list);
+    $('content').replaceChildren(bar, list);
   }
-  nodes.sort((a, b) => (b.map_heard_at || 0) - (a.map_heard_at || 0));
-  const key = JSON.stringify(nodes);
+  const sort=$('node-sort').value;
+  nodes.sort((a,b)=>Number(!!b.saved_password)-Number(!!a.saved_password) ||
+    (sort==='type' ? (a.adv_type||0)-(b.adv_type||0) || (a.name||'').localeCompare(b.name||'') : sort==='name' ? (a.name||'').localeCompare(b.name||'') : (b.map_heard_at||0)-(a.map_heard_at||0)));
+
+  const key = JSON.stringify([nodes,sort]);
   if (key === $('node-list').dataset.key) return;
   $('node-list').dataset.key = key;
   $('node-list').replaceChildren(...nodes.map(node => {
     const button = element('button', 'node');
-    button.type = 'button';
+    button.type = 'button'; button.dataset.type=String(node.adv_type||0); button.dataset.key=node.public_key;
     button.disabled = ![1, 2].includes(node.adv_type);
     const kind = {2: 'Repeater', 3: 'Room', 4: 'Sensor'}[node.adv_type] || '';
     const signal = node.map_rssi != null ? Math.round(node.map_rssi) + ' dBm' : '';
@@ -212,7 +223,7 @@ async function loadNodes() {
 }
 function filterNodes() {
   const wanted = $('node-search').value.trim().toLowerCase();
-  for (const row of $('node-list').querySelectorAll('.node')) row.hidden = !row.textContent.toLowerCase().includes(wanted);
+  for (const row of $('node-list').querySelectorAll('.node')) row.hidden = !(row.textContent+' '+row.dataset.key).toLowerCase().includes(wanted) || ($('node-type').value!=='all' && row.dataset.type!==$('node-type').value);
 }
 $('back').onclick = () => document.body.classList.remove('open');
 $('text').oninput = drawCount;
