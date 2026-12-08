@@ -2,10 +2,12 @@
 
 ## 1.0.0 — 2026-12-07
 
+- Publish the stable v1.0.0 GitHub release and Cardputer app-store update (submission #1406). Verify both live store registries list 1.0.0 with the tested package checksum.
+
 - Release MeshCore Zero 1.0 with the complete standalone client and optional paired web client. Include the searchable emoji picker, shared radio/device settings, compact mobile toolbar and corrected Settings gear from the 0.1.45–0.1.46 builds.
-- Include desktop/mobile web screenshots in the app-store listing and README.
+- Publish full-resolution desktop/mobile web screenshots in the README, and expand the app-store gallery to six native screenshots.
 - Keep web radio apply unavailable until the radio has completed device startup checks.
-- Pass 250 local and ARM64 regression tests for the 1.0 build.
+- Pass 250 local and ARM64 regression tests and GitHub CI. Install/open the final package through APPLaunch; verify paired web settings, live radio apply and physical LCD transfers while preserving identity, channels, history and the base device’s existing 2-byte paths.
 
 ## 0.1.46 — 2026-12-07
 
