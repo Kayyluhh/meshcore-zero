@@ -2,6 +2,8 @@
 
 ## 1.0.1 — 2026-12-07
 
+- Publish the stable GitHub release and Cardputer app-store update (submission #1408); verify both live store registries list 1.0.1 with the tested package checksum.
+
 - Make the mobile web header icons-only and distribute its buttons evenly across the full width, with 44-pixel-high tap targets. Keep desktop branding and accessible button labels.
 
 ## 1.0.0 — 2026-12-07
