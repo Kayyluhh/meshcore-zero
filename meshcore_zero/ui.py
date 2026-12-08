@@ -4,16 +4,18 @@ from PIL import Image, ImageDraw, ImageFont
 from .store import radio_config
 from .regions import PRESETS, NAMES
 from .text import Text
+from .icons import tab_icon
 
-BG = '#101d29'
-PANEL = '#172938'
-MUTED = '#8ba7b9'
-TEXT = '#e8f3f9'
-ACCENT = '#69dfca'
-SELECT = '#254c65'
-GREEN = '#4de27a'
+BG = '#10171d'
+PANEL = '#1b242d'
+MUTED = '#93a1af'
+TEXT = '#edf2f7'
+ACCENT = '#40c6ab'
+SELECT = '#20433f'
+GREEN = '#4de27a'  # Distinct status green keeps heard indicators separate from names.
 TAB_SCREENS = ('inbox','join','nodes','map','settings')
 TAB_TITLES = ('Chats','Join','Nodes','Map','Settings')
+TAB_ICONS = ('chat','add','nodes','map','settings')
 
 UNCONFIRMED = '#52616d'
 
@@ -286,6 +288,10 @@ class UI:
             self.update_state = 'error'
             self.update_message = 'Update failed. Check network / password.'
             self.update_stage='';self.update_done=self.update_total=None
+
+    def update_keeps_awake(self):
+        """Hold the display through every update stage, including authorization."""
+        return self.screen == 'update' and self.update_state in ('busy', 'password')
 
     def start_update(self, action):
         import asyncio
@@ -936,9 +942,8 @@ class UI:
             bounds=(left+3,2,left+55,18)
             if selected: d.rounded_rectangle(bounds,3,fill=SELECT)
             if i==self.menu: d.rounded_rectangle(bounds,3,outline=ACCENT)
-            width=self.text.width(title,9,selected)
-            self.text.draw(img,(left+(58-width)/2,3),title,
-                ACCENT if selected else MUTED,9,selected,width=52)
+            icon=tab_icon(TAB_ICONS[i],16,ACCENT if selected else MUTED)
+            img.paste(icon,(left+21,2),icon)
         # Fuel-gauge capacity only: never infer a charge level from voltage.
         if self.store.get('battery_display','icon')=='percent':
             label='--%' if self.battery is None else str(max(0,min(100,self.battery)))+'%'

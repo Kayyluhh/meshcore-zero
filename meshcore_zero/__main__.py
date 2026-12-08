@@ -33,7 +33,7 @@ async def run(args):
     startup=None
     from .screen_idle import ScreenIdle,auto_dim
     from .sound import MessageSound
-    screen_idle=ScreenIdle(timeout=auto_dim(store))
+    screen_idle=ScreenIdle(timeout=auto_dim(store), inhibit=ui.update_keeps_awake)
     ui.screen_idle=screen_idle
     sound=MessageSound(store,allowed=lambda:not ui.low_power_ui.control.active and ui.low_power_ui.state!='busy')
     ui.sound=sound

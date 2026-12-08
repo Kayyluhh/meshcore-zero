@@ -2,3 +2,5 @@
 # QR authoring and independent decoding; not bundled in the app.
 qrcode==8.2
 zxing-cpp==3.2.1
+# Native icon authoring from the web SVG paths; not bundled in the app.
+resvg-py==0.5.0

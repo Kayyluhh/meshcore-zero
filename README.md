@@ -121,9 +121,11 @@ hashtag channels use **#**, private channels use a lock, and DMs use **@**.
 | **S** on a successful repeater status page | Open repeater settings |
 | **Esc** | Go back; from Chats, exit to the launcher |
 
+The device’s top row uses the same chat, plus, people, map and gear icons as the web toolbar, with the active page highlighted. Desktop web buttons show icons alongside their labels; mobile keeps the full-width icons-only toolbar.
+
 Letters type normally in focused text fields. **Settings → Display & sound → Auto-dim** offers **30s** (default), **60s**, **300s**, or **Never**,
 independent of system DarkTime. The first keypress after display sleep wakes the
-screen without activating anything.
+screen without activating anything. Updates keep the display awake throughout checking, downloading, verification, and password entry; your normal auto-dim interval resumes afterward.
 
 **Settings → Display & sound → Wake on message** is **On by default**. A new
 incoming message in the currently open channel wakes a dimmed display for

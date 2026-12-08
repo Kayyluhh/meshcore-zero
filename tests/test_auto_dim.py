@@ -47,3 +47,24 @@ class AutoDimTests(unittest.IsolatedAsyncioTestCase):
             now[0]=30;screen.tick();self.assertEqual(light.read_text(),'0')
             await screen.set_timeout(0);self.assertEqual(light.read_text(),'40')
             now[0]=100000;screen.tick();self.assertEqual(light.read_text(),'40')
+
+    async def test_update_holds_display_and_restarts_idle_after_completion(self):
+        with tempfile.TemporaryDirectory() as d:
+            store=Store(d);self.addCleanup(store.db.close);ui=UI(store)
+            light=Path(d)/'light';light.write_text('0');now=[0]
+            screen=ScreenIdle(Path(d)/'config',light,lambda:now[0],timeout=30,
+                inhibit=ui.update_keeps_awake)
+            ui.screen='update'
+            for state in ('busy','password'):
+                ui.update_state=state
+                screen.message_deadline=now[0]+10
+                now[0]+=1000;screen.tick()
+                self.assertEqual(light.read_text(),'40')
+                self.assertIsNone(screen.message_deadline)
+                self.assertFalse(screen.sleeping)
+            ui.update_state='error';screen.tick()
+            now[0]+=29;screen.tick();self.assertEqual(light.read_text(),'40')
+            now[0]+=1;screen.tick();self.assertEqual(light.read_text(),'0')
+            ui.update_state='busy';screen.tick();self.assertEqual(light.read_text(),'40')
+            ui.screen='settings';screen.tick()
+            now[0]+=30;screen.tick();self.assertEqual(light.read_text(),'0')

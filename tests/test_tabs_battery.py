@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from meshcore_zero.battery import read_capacity
 from meshcore_zero.store import Store
-from meshcore_zero.ui import UI, SELECT, TEXT
+from meshcore_zero.ui import UI, SELECT, TEXT, PANEL
 
 class BatteryTests(unittest.TestCase):
     def test_capacity_from_battery_only_and_unavailable_is_unknown(self):
@@ -40,7 +40,7 @@ class TabTests(unittest.TestCase):
             self.ui.open_chat(self.store.chats()[0]);self.assertEqual(self.ui.draft,'x draft')
         asyncio.run(scenario())
 
-    def test_current_section_highlight_in_nested_screens_and_centered_titles(self):
+    def test_current_section_highlight_in_nested_screens_and_centered_icons(self):
         for screen,index in [('inbox',0),('chat',0),('join',1),('nodes',2),('map',3),('map_details',3),('settings',4),('name',4),('regions',4),('update',4),('gps_sharing',4)]:
             self.ui.screen=screen
             self.assertEqual(self.ui.active_tab(),index)
@@ -48,10 +48,13 @@ class TabTests(unittest.TestCase):
         with patch.object(self.ui.text,'draw',wraps=self.ui.text.draw) as draw:
             frame=self.ui.render()
         labels=[c for c in draw.call_args_list if c.args[2] in ('Chats','Join','Nodes','Map','Settings')]
-        self.assertEqual([c.args[2] for c in labels],['Chats','Join','Nodes','Map','Settings'])
-        for index,call in enumerate(labels):
-            width=self.ui.text.width(call.args[2],9,index==0)
-            self.assertAlmostEqual(call.args[1][0]+width/2,index*58+29)
+        self.assertEqual(labels,[])
+        # All five tabs have visible artwork in their central icon area.
+        for index in range(5):
+            background=SELECT if index==0 else PANEL
+            color=tuple(bytes.fromhex(background[1:]))
+            self.assertTrue(any(frame.getpixel((x,y))!=color
+                for x in range(index*58+21,index*58+37) for y in range(2,18)))
         self.assertEqual(frame.getpixel((4,10)),tuple(bytes.fromhex(SELECT[1:])))
 
     def test_battery_fill_and_chat_cache_track_live_charge_without_sysfs_reads(self):

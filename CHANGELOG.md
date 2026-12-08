@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 — 2026-12-07
+
+- Keep the display awake throughout update checks, downloads, verification, password entry and installation, then resume the configured auto-dim interval.
+- Match the native app’s dark palette and accent colors to the web client, and replace the five native tab labels with matching centered icons.
+- Show icons beside desktop web toolbar labels while retaining the compact icons-only mobile toolbar.
+- Pass 251 local and ARM regression tests. Verify the installed update display stays lit beyond a 30-second timeout, resumes normal dimming afterward, and refreshes the physical LCD through mapped writes. Refresh native and desktop web screenshots.
+
 ## 1.0.1 — 2026-12-07
 
 - Publish the stable GitHub release and Cardputer app-store update (submission #1408); verify both live store registries list 1.0.1 with the tested package checksum.

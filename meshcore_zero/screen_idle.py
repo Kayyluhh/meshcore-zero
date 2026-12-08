@@ -18,9 +18,11 @@ def auto_dim(store):
 def dim_label(value):return 'Never' if value==0 else str(value)+'s'
 
 class ScreenIdle:
-    def __init__(self, config=None, backlight=None, clock=time.monotonic, timeout=None):
+    def __init__(self, config=None, backlight=None, clock=time.monotonic, timeout=None, inhibit=None):
         self.config = config or Path.home()/'.config/cardputerzero/config.json'
         self.backlight = backlight or Path('/sys/class/backlight/backlight/brightness')
+        self.inhibit = inhibit or (lambda: False)
+        self.inhibited = False
         self.clock = clock
         self.last_activity = clock()
         self.message_deadline = None
@@ -57,6 +59,17 @@ class ScreenIdle:
                 self.owned = False
             else:
                 self.sleeping = True
+            if self.inhibit():
+                self.message_deadline = None
+                self.last_activity = now
+                self.inhibited = True
+                if current == 0:
+                    self.backlight.write_text(str(self.brightness))
+                self.sleeping = self.owned = False
+                return
+            if self.inhibited:
+                self.last_activity = now
+                self.inhibited = False
             if self.message_deadline is not None and now >= self.message_deadline:
                 self.backlight.write_text('0')
                 self.sleeping = self.owned = True
