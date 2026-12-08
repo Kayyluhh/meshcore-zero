@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.46 — 2026-12-07
+
+- Replace the uneven web Settings symbol with a symmetric eight-tooth gear, keeping the same compact toolbar size and accessible label.
+
 ## 0.1.45 — 2026-12-07
 
 - Add a searchable emoji picker beside the web message input, with common reactions and radio, travel, weather and outdoor symbols. Insert at the cursor and keep UTF-8 message limits accurate. Emoji use the browser’s native font.
