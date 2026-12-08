@@ -24,7 +24,7 @@ or internet connection.
 [Getting started](#getting-started) · [Controls](#controls) ·
 [Features](#features) · [Help](#help) · [Donate](#support-the-project)
 
-> **Early access:** US operation has been tested. Regional presets are included,
+> **Version 1.0:** US operation has been tested. Regional presets are included,
 > but field testing outside the US is still pending. This README follows `main`;
 > see the [release notes](https://github.com/unagisan69/meshcore-zero/releases)
 > for features available in your installed version.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — 2026-12-07
+
+- Release MeshCore Zero 1.0 with the complete standalone client and optional paired web client. Include the searchable emoji picker, shared radio/device settings, compact mobile toolbar and corrected Settings gear from the 0.1.45–0.1.46 builds.
+- Include desktop/mobile web screenshots in the app-store listing and README.
+- Keep web radio apply unavailable until the radio has completed device startup checks.
+- Pass 250 local and ARM64 regression tests for the 1.0 build.
+
 ## 0.1.46 — 2026-12-07
 
 - Replace the uneven web Settings symbol with a symmetric eight-tooth gear, keeping the same compact toolbar size and accessible label.

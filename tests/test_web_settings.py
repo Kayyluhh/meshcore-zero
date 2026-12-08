@@ -44,5 +44,10 @@ class SettingsTests(test_web.WebTests):
         await asyncio.gather(*list(self.ui.tasks))
         b.close.assert_awaited_once();b.start.assert_awaited_once();self.assertFalse(b.sent)
 
+    async def test_radio_apply_cannot_bypass_startup_checks(self):
+        self.backend.engine=None;self.backend.close=AsyncMock();self.backend.start=AsyncMock()
+        self.assertEqual((await self.post('/api/settings/restart',{'confirm':True}))[0],400)
+        self.backend.close.assert_not_awaited();self.backend.start.assert_not_awaited()
+
 for name in dir(test_web.WebTests):
  if name.startswith('test_') and name not in SettingsTests.__dict__:setattr(SettingsTests,name,None)

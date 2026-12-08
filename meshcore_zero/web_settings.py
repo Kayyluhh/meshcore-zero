@@ -63,6 +63,7 @@ class WebSettings:
     def restart(self,body):
         if body.get('confirm') is not True:raise ValueError('Confirm restarting the radio')
         b=self.ui.backend
+        if not b.engine or not b.engine.is_running:raise ValueError('Radio not ready · finish startup checks on the device')
         if self.restarting or b.send_lock.locked():raise ValueError('Radio busy · try again shortly')
         self.restarting=True;self.result='Applying radio settings…'
         async def work():
