@@ -5,7 +5,7 @@
 - Add a searchable emoji picker beside the web message input, with common reactions and radio, travel, weather and outdoor symbols. Insert at the cursor and keep UTF-8 message limits accurate. Emoji use the browser’s native font.
 - Add a paired web Settings page for node name, region presets, coding rate, scope, 1/2/3-byte paths, GPS broadcasting, auto-dim, wake-on-message, battery display and sound. Save radio changes first, then explicitly apply them without closing the web client. Retain GPS/experimental-preset confirmations and CAP restrictions.
 - Add desktop and mobile web screenshots with fictional data to the README; use the designated base device exclusively for development/testing.
-- Pass 249 local and ARM64 tests, including protected settings validation, explicit GPS/experimental confirmations and serialized radio apply. Verify emoji cursor insertion, search and byte limits in desktop/mobile browser layouts.
+- Pass 249 local and ARM64 tests and GitHub CI. Verify emoji cursor insertion, search and byte limits in desktop/mobile layouts. Install/open through APPLaunch, confirm the paired settings API and live radio apply, verify LCD transfers, and preserve identity, channels, history and existing 2-byte paths.
 
 ## 0.1.44 — 2026-12-07
 
